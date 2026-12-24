@@ -30,6 +30,7 @@ const defaults = {
   trend: true,
   top: true,
   payments: true,
+  categories: true,
 };
 const preferenceKey = "bay-dashboard-v1";
 
@@ -70,6 +71,19 @@ export function managementViews({
           onChange: (event) => change(event.target.value),
         },
         options.map(([id, name]) => h("option", { key: id, value: id }, name)),
+      ),
+    );
+  const totals = (entries, display = (name) => name) =>
+    h(
+      "dl",
+      { className: "payment-list" },
+      entries.map(([name, total]) =>
+        h(
+          "div",
+          { key: name },
+          h("dt", null, display(name)),
+          h("dd", null, money.format(total)),
+        ),
       ),
     );
   const search = (value, set, placeholder) =>
@@ -345,7 +359,7 @@ export function managementViews({
                 : empty("Chưa có giao dịch trong khoảng đã chọn."),
             ),
           ),
-        (prefs.top || prefs.payments) &&
+        (prefs.top || prefs.payments || prefs.categories) &&
           h(
             "div",
             { className: "insight-grid" },
@@ -371,19 +385,27 @@ export function managementViews({
               panel(
                 "Doanh thu theo thanh toán",
                 data.payments.length
-                  ? h(
-                      "dl",
-                      { className: "payment-list" },
-                      data.payments.map(([method, total]) =>
-                        h(
-                          "div",
-                          { key: method },
-                          h("dt", null, methods[method] || methods.other),
-                          h("dd", null, money.format(total)),
-                        ),
-                      ),
+                  ? totals(
+                      data.payments,
+                      (name) => methods[name] || methods.other,
                     )
                   : empty("Chưa có hóa đơn đã thanh toán."),
+              ),
+            prefs.categories &&
+              panel(
+                "Tiền món theo nhóm",
+                data.categories.length
+                  ? h(
+                      "div",
+                      null,
+                      h(
+                        "p",
+                        { className: "manage-muted" },
+                        "Tính trước giảm giá hóa đơn.",
+                      ),
+                      totals(data.categories),
+                    )
+                  : empty("Chưa có doanh số theo nhóm."),
               ),
           ),
         customizing &&
@@ -429,6 +451,7 @@ export function managementViews({
                 ["trend", "Biểu đồ doanh thu và chi nhập"],
                 ["top", "Món bán chạy"],
                 ["payments", "Hình thức thanh toán"],
+                ["categories", "Tiền món theo nhóm"],
               ].map(([key, label]) =>
                 h(
                   "label",

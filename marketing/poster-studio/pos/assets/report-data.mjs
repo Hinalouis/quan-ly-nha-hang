@@ -34,7 +34,17 @@ export function reportFor(state, prefs) {
   );
   const trend = new Map(),
     products = new Map(),
-    payments = new Map();
+    payments = new Map(),
+    categories = new Map();
+  const categoryNames = new Map(
+    (state.categories ?? []).map((category) => [category.id, category.name]),
+  );
+  const productGroups = new Map(
+    (state.products ?? []).map((product) => [
+      product.id,
+      categoryNames.get(product.categoryId),
+    ]),
+  );
   function bucket(time) {
     let key = vnDay(time ?? 0);
     if (prefs.group === "week")
@@ -62,6 +72,11 @@ export function reportFor(state, prefs) {
       product.qty += item.qty;
       product.sales += item.price * item.qty;
       products.set(item.productId, product);
+      const group = productGroups.get(item.productId) || "Khác";
+      categories.set(
+        group,
+        (categories.get(group) || 0) + item.price * item.qty,
+      );
     }
   }
   for (const entry of purchases) {
@@ -77,6 +92,7 @@ export function reportFor(state, prefs) {
     top: [...products.values()]
       .sort((a, b) => b[prefs.rank] - a[prefs.rank])
       .slice(0, Number(prefs.limit)),
+    categories: [...categories.entries()].sort((a, b) => b[1] - a[1]),
     payments: [...payments.entries()].sort((a, b) => b[1] - a[1]),
   };
 }
