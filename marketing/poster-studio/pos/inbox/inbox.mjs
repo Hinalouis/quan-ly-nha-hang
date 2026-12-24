@@ -1,10 +1,6 @@
+import { readPos, isHandled, watchOrders } from "./live.mjs?v=2";
+
 const $ = (id) => document.getElementById(id);
-let key = sessionStorage.getItem("bay-staff-qr") || "";
-let device = localStorage.getItem("bay-qr-device");
-if (!device) {
-  device = crypto.randomUUID();
-  localStorage.setItem("bay-qr-device", device);
-}
 const total = new Intl.NumberFormat("vi-VN", {
   style: "currency",
   currency: "VND",
@@ -14,162 +10,103 @@ const when = new Intl.DateTimeFormat("vi-VN", {
   dateStyle: "short",
   timeZone: "Asia/Ho_Chi_Minh",
 });
-let refreshing = false,
-  busy = false;
-const status = (message) => ($("status").textContent = message);
-const state = () => JSON.parse(localStorage.getItem("bay-pos-v1") || "null");
-const placed = (data, code) =>
-  data?.orders.some((order) => order.qrCode === code) ||
-  data?.removedQrOrders?.includes(code);
+const status = (text) => {
+  $("status").textContent = text;
+};
+let rendered;
 function element(tag, text, parent) {
   const node = document.createElement(tag);
   node.textContent = text;
   parent.append(node);
   return node;
 }
-async function api(action, code) {
-  const headers = { Authorization: "Bearer " + key, "X-Bay-Device": device };
-  const request = code
-    ? {
-        method: "POST",
-        headers: { ...headers, "Content-Type": "application/json" },
-        body: JSON.stringify({ code, device }),
-      }
-    : { headers };
-  const result = await fetch("/api/qr/" + action, request);
-  if (!result.ok) throw Error(String(result.status));
-  return result.json();
-}
-async function refresh() {
-  if (!key || refreshing || busy || document.hidden) return;
-  const currentKey = key;
-  refreshing = true;
+function accept(ticket) {
+  const pos = readPos();
+  if (!pos || isHandled(ticket, pos)) return;
+  if (!pos.tables.some((table) => table.id === ticket.tableId)) {
+    pos.tables.push({
+      id: ticket.tableId,
+      name: "Bàn " + ticket.tableId.slice(1),
+      status: "serving",
+    });
+  }
+  pos.tables = pos.tables.map((table) =>
+    table.id === ticket.tableId ? { ...table, status: "serving" } : table,
+  );
+  pos.orders.push({
+    id: "qr-" + ticket.code,
+    code: "QR " + ticket.code,
+    qrCode: ticket.code,
+    seats: ticket.seats,
+    guests: ticket.guests,
+    tableId: ticket.tableId,
+    items: ticket.items,
+    discount: 0,
+    method: null,
+    status: "open",
+    createdAt: ticket.created,
+  });
   try {
-    const tickets = await api("inbox");
-    if (key !== currentKey) return;
-    $("access").hidden = true;
-    $("logout").hidden = false;
-    const data = state();
-    const visible = tickets.filter(
-      (ticket) => ticket.phase === "pending" || !placed(data, ticket.code),
-    );
-    status(visible.length + " đơn cần xử lý · Tự cập nhật mỗi 5 giây");
-    $("tickets").replaceChildren();
-    for (const ticket of visible) {
-      const card = element("article", "", $("tickets"));
-      const table =
-        data?.tables.find((table) => table.id === ticket.tableId)?.name ||
-        "Bàn " + ticket.tableId.slice(1);
-      element(
-        "h2",
-        "#" + ticket.code + " · " + table + " · Ghế " + ticket.seats.join(", "),
-        card,
-      );
-      element(
-        "small",
-        ticket.guests + " khách · " + when.format(ticket.created),
-        card,
-      );
-      const list = element("ul", "", card);
-      for (const item of ticket.items)
-        element("li", item.qty + " × " + item.name, list);
-      element(
-        "p",
-        total.format(
-          ticket.items.reduce((sum, item) => sum + item.qty * item.price, 0),
-        ),
-        card,
-      );
-      const accept = element(
-        "button",
-        ticket.phase === "pending" ? "Nhận vào POS" : "Lưu lại vào POS",
-        card,
-      );
-      accept.className = "primary";
-      accept.onclick = () => act("accept", ticket.code);
-      if (ticket.phase === "pending")
-        element("button", "Bỏ qua", card).onclick = () => {
-          if (confirm("Bỏ qua đơn #" + ticket.code + "?"))
-            act("dismiss", ticket.code);
-        };
-    }
-  } catch (error) {
-    if (key !== currentKey) return;
-    if (error.message === "401") {
-      lock();
-      status("Mã truy cập không hợp lệ.");
-    } else status("Không tải được đơn. Trang sẽ tự thử lại.");
-  } finally {
-    refreshing = false;
+    localStorage.setItem("bay-pos-v1", JSON.stringify(pos));
+    location.assign("/pos/#ban-hang");
+  } catch {
+    status("Chưa lưu được đơn. Hãy thử lại trên thiết bị này.");
   }
 }
-async function act(action, code) {
-  if (busy || !key) return;
-  if (action === "accept" && !state()) {
-    status("Mở POS một lần để khởi tạo dữ liệu, rồi quay lại nhận đơn.");
+function ignore(ticket, orders) {
+  if (!window.confirm("Ẩn đơn #" + ticket.code + " trên trình duyệt này?"))
     return;
-  }
-  busy = true;
-  $("tickets").inert = true;
-  let accepted = false;
+  const pos = readPos();
+  if (!pos || isHandled(ticket, pos)) return;
+  pos.ignoredQrOrders = [...(pos.ignoredQrOrders || []), ticket.code];
   try {
-    const ticket = await api(action, code);
-    if (action === "accept") {
-      const data = state();
-      if (!placed(data, code)) {
-        if (!data.tables.some((table) => table.id === ticket.tableId)) {
-          data.tables.push({
-            id: ticket.tableId,
-            name: "Bàn " + ticket.tableId.slice(1),
-            status: "serving",
-          });
-        }
-        data.tables = data.tables.map((table) =>
-          table.id === ticket.tableId ? { ...table, status: "serving" } : table,
-        );
-        data.orders.push({
-          id: "qr-" + code,
-          code: "QR " + code,
-          qrCode: code,
-          seats: ticket.seats,
-          guests: ticket.guests,
-          tableId: ticket.tableId,
-          items: ticket.items,
-          discount: 0,
-          method: null,
-          status: "open",
-          createdAt: ticket.created,
-        });
-        localStorage.setItem("bay-pos-v1", JSON.stringify(data));
-      }
-      accepted = true;
-      location.assign("/pos/#ban-hang");
-    }
-  } catch (error) {
-    if (error.message === "409") status("Đơn đã được xử lý ở thiết bị khác.");
-    else status("Chưa lưu được. Hãy thử lại trên thiết bị này.");
-  } finally {
-    busy = false;
-    $("tickets").inert = false;
-    if (!accepted) setTimeout(refresh, 1500);
+    localStorage.setItem("bay-pos-v1", JSON.stringify(pos));
+    render(orders.filter((order) => order.code !== ticket.code));
+  } catch {
+    status("Chưa lưu được thay đổi.");
   }
 }
-function lock() {
-  key = "";
-  sessionStorage.removeItem("bay-staff-qr");
-  $("pin").value = "";
-  $("access").hidden = false;
-  $("logout").hidden = true;
+function render(orders) {
+  const snapshot = orders.map((order) => order.code).join(",");
+  if (rendered === snapshot) return;
+  rendered = snapshot;
+  status(
+    orders.length
+      ? orders.length + " đơn cần xử lý trên thiết bị này"
+      : "Chưa có đơn QR mới.",
+  );
   $("tickets").replaceChildren();
-  status("");
+  const pos = readPos();
+  for (const ticket of orders) {
+    const card = element("article", "", $("tickets"));
+    const table =
+      pos?.tables.find((table) => table.id === ticket.tableId)?.name ||
+      "Bàn " + ticket.tableId.slice(1);
+    element(
+      "h2",
+      "#" + ticket.code + " · " + table + " · Ghế " + ticket.seats.join(", "),
+      card,
+    );
+    element(
+      "small",
+      ticket.guests + " khách · " + when.format(ticket.created),
+      card,
+    );
+    const list = element("ul", "", card);
+    for (const item of ticket.items)
+      element("li", item.qty + " × " + item.name, list);
+    element(
+      "p",
+      total.format(
+        ticket.items.reduce((sum, item) => sum + item.qty * item.price, 0),
+      ),
+      card,
+    );
+    const receive = element("button", "Nhận vào POS", card);
+    receive.className = "primary";
+    receive.onclick = () => accept(ticket);
+    element("button", "Ẩn trên máy này", card).onclick = () =>
+      ignore(ticket, orders);
+  }
 }
-$("access").onsubmit = (event) => {
-  event.preventDefault();
-  key = $("pin").value.trim();
-  sessionStorage.setItem("bay-staff-qr", key);
-  refresh();
-};
-$("logout").onclick = lock;
-document.addEventListener("visibilitychange", refresh);
-refresh();
-setInterval(refresh, 5000);
+watchOrders(render);

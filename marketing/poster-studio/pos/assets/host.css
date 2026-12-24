@@ -101,3 +101,7 @@
   background: #963b23;
   color: #fff;
 }
+
+#qr-alert:not([hidden]) { display:flex; align-items:center; flex-wrap:wrap; gap:9px; padding:7px 18px; color:#452914; background:#ffebc1; }
+#qr-alert a { color:#552c0e; padding:5px 8px; border:1px solid #8b6235; border-radius:7px; }
+#qr-alert button { margin-left:auto; background:none; border:0; color:inherit; cursor:pointer; font-size:20px; }

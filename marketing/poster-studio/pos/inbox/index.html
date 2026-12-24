@@ -1,13 +1,11 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Đơn QR · The Bay</title>
 <link rel="stylesheet" href="/menu/menu.css"><style>
 .inbox-head h1{font-size:clamp(25px,6vw,48px)}.inbox-head{margin-bottom:18px}
-#access,#tickets article{padding:14px;background:var(--paper);border:1px solid var(--border);border-radius:11px;margin:10px 0}#access{max-width:470px}#access label{display:grid;gap:4px;margin-bottom:8px}#pin{max-width:100%;padding:8px}
-#tickets article h2{font-size:19px;margin:0}#tickets article small{color:#516477}#tickets ul{margin:9px 0;padding-left:22px}#tickets button,#logout{margin-right:7px;border:1px solid var(--border);border-radius:8px;padding:8px 12px}#tickets button:not(.primary),#logout{background:var(--paper)}
+#tickets article{padding:14px;background:var(--paper);border:1px solid var(--border);border-radius:11px;margin:10px 0}
+#tickets article h2{font-size:19px;margin:0}#tickets article small{color:#516477}#tickets ul{margin:9px 0;padding-left:22px}#tickets button{margin-right:7px;border:1px solid var(--border);border-radius:8px;padding:8px 12px}#tickets button:not(.primary){background:var(--paper)}
 nav a:not(.brand){color:#ffedc4}
 </style></head><body>
 <header class="hero" style="min-height:0"><nav><a class="brand" href="/pos/">THE BAY <small>POS</small></a><a href="/pos/qr/">Mã QR tại bàn</a></nav></header>
 <main><div class="inbox-head"><h1>Đơn khách gửi qua QR</h1><p>Khi xác nhận, đơn sẽ được thêm vào bàn tương ứng trong POS của thiết bị này.</p></div>
-<form id="access"><label>Mã truy cập nhân viên <input id="pin" type="password" autocomplete="current-password" required></label><button class="primary">Mở hộp đơn</button></form>
-<button id="logout" hidden>Khóa hộp đơn</button>
-<p id="status" role="status"></p><div id="tickets"></div></main>
-<script type="module" src="/pos/inbox/inbox.mjs"></script></body></html>
+<p id="status" role="status">Đang tải đơn QR…</p><div id="tickets"></div></main>
+<script src="/pos/seed.js"></script><script type="module" src="/pos/inbox/inbox.mjs?v=2"></script></body></html>

@@ -1,3 +1,4 @@
+import { managerGate } from "./manager.mjs?v=2";
 import { managementViews } from "./management.mjs";
 import { openBill, cancelBill, payBill, tableBillCard } from "./bills.mjs";
 (function(){const e=document.createElement("link").relList;if(e&&e.supports&&e.supports("modulepreload"))return;for(const u of document.querySelectorAll('link[rel="modulepreload"]'))a(u);new MutationObserver(u=>{for(const l of u)if(l.type==="childList")for(const s of l.addedNodes)s.tagName==="LINK"&&s.rel==="modulepreload"&&a(s)}).observe(document,{childList:!0,subtree:!0});function r(u){const l={};return u.integrity&&(l.integrity=u.integrity),u.referrerPolicy&&(l.referrerPolicy=u.referrerPolicy),u.crossOrigin==="use-credentials"?l.credentials="include":u.crossOrigin==="anonymous"?l.credentials="omit":l.credentials="same-origin",l}function a(u){if(u.ep)return;u.ep=!0;const l=r(u);fetch(u.href,l)}})();var yf=typeof globalThis<"u"?globalThis:typeof window<"u"?window:typeof global<"u"?global:typeof self<"u"?self:{};function Jt(t){return t&&t.__esModule&&Object.prototype.hasOwnProperty.call(t,"default")?t.default:t}var Zy={exports:{}},Tl={};/**
@@ -324,11 +325,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
   React: tt, useApp: Sr, actions: Oo, Modal: Nc, Confirm: jN,
   EditProduct: ZZ, ReceiveStock: QZ, uid: Qu,
 });
+const ManagerGate = managerGate(tt);
 const posPages = [
   { hash: "ban-hang", label: "Bán hàng", icon: Az, view: l5 },
-  { hash: "dashboard", label: "Dashboard", icon: Sz, view: manage.Dashboard },
-  { hash: "da-ban", label: "Đã bán", icon: Hz, view: manage.Sold },
-  { hash: "ton-kho", label: "Tồn kho", icon: Rz, view: manage.Inventory },
+  { hash: "dashboard", label: "Dashboard", icon: Sz, view: manage.Dashboard, manager: true },
+  { hash: "da-ban", label: "Đã bán", icon: Hz, view: manage.Sold, manager: true },
+  { hash: "ton-kho", label: "Tồn kho", icon: Rz, view: manage.Inventory, manager: true },
   { hash: "thuc-don", label: "Thực đơn", icon: Cz, view: manage.Menu },
   { hash: "cai-dat", label: "Cài đặt", icon: Iz, view: FZ },
 ];
@@ -370,7 +372,7 @@ function WZ() {
           }),
         ],
       }),
-      R.jsx("main", { className: "pos-main", children: R.jsx(page.view, {}) }),
+      R.jsx("main", { className: "pos-main", children: page.manager ? R.jsx(ManagerGate, { View: page.view, label: page.label }, page.hash) : R.jsx(page.view, {}) }),
       R.jsx(i5, {}),
     ],
   });

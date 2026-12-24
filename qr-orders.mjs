@@ -1,3 +1,4 @@
+import { QrPush } from "./qr-push.mjs";
 import catalog from "./marketing/poster-studio/menu/catalog.json" with { type: "json" };
 
 const products = new Map(
@@ -57,27 +58,39 @@ export async function qrApi(request, env) {
     return json({}, 403);
   const method = request.method,
     path = url.pathname;
-  const customer = method === "POST" && path === "/api/qr/order";
-  const staff =
-    (method === "GET" && path === "/api/qr/inbox") ||
-    (method === "POST" && ["/api/qr/accept", "/api/qr/dismiss"].includes(path));
-  if (!customer && !staff) return json({}, 404);
-  if (staff) {
+  const readable = [
+    "/api/qr/inbox",
+    "/api/qr/live",
+    "/api/qr/push-key",
+    "/api/qr/manager",
+  ];
+  const writable = [
+    "/api/qr/order",
+    "/api/qr/subscribe",
+    "/api/qr/manager/unlock",
+    "/api/qr/manager/lock",
+  ];
+  if (
+    !(method === "GET" && readable.includes(path)) &&
+    !(method === "POST" && writable.includes(path))
+  )
+    return json({}, 404);
+  if (path === "/api/qr/manager/unlock") {
     const key = request.headers
       .get("Authorization")
       ?.match(/^Bearer ([0-9a-f]{48})$/)?.[1];
-    if (!key || !env.QR_STAFF_HASH) return json({}, 401);
+    if (!key || !/^[0-9a-f]{64}$/.test(env.QR_MANAGER_HASH ?? ""))
+      return json({}, 401);
     const digest = await crypto.subtle.digest(
       "SHA-256",
       new TextEncoder().encode(key),
     );
-    const hash = Uint8Array.from(env.QR_STAFF_HASH.match(/../g), (pair) =>
+    const hash = Uint8Array.from(env.QR_MANAGER_HASH.match(/../g), (pair) =>
       Number.parseInt(pair, 16),
     );
-    if (hash.length !== 32 || !crypto.subtle.timingSafeEqual(digest, hash))
-      return json({}, 401);
+    if (!crypto.subtle.timingSafeEqual(digest, hash)) return json({}, 401);
   }
-  if (method === "POST") {
+  if (method === "POST" && !path.startsWith("/api/qr/manager/")) {
     const length = Number(request.headers.get("Content-Length"));
     if (!integer(length, 1, 8192)) return json({}, 413);
   }
@@ -86,7 +99,12 @@ export async function qrApi(request, env) {
 
 export class QrOrders {
   constructor(ctx) {
+    this.ctx = ctx;
     this.sql = ctx.storage.sql;
+    this.push = new QrPush(ctx.storage, this.sql);
+    this.sql.exec(
+      "CREATE TABLE IF NOT EXISTS manager_sessions (id TEXT PRIMARY KEY, expires INTEGER NOT NULL)",
+    );
     this.sql.exec(`CREATE TABLE IF NOT EXISTS tickets (
       number INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT UNIQUE NOT NULL,
       created INTEGER NOT NULL, source TEXT NOT NULL, data TEXT NOT NULL,
@@ -96,26 +114,38 @@ export class QrOrders {
 
   async fetch(request) {
     const path = new URL(request.url).pathname;
+    if (path.startsWith("/api/qr/manager")) return this.manager(request, path);
+    if (path === "/api/qr/live") {
+      if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket")
+        return json({}, 426);
+      const { 0: client, 1: server } = new WebSocketPair();
+      this.ctx.acceptWebSocket(server);
+      return new Response(null, { status: 101, webSocket: client });
+    }
+    if (path === "/api/qr/push-key")
+      return json({ key: (await this.push.identity()).key });
     if (path === "/api/qr/inbox") {
       const device = request.headers.get("X-Bay-Device");
-      if (!uuid(device)) return json({}, 400);
       return json(
         this.sql
           .exec(
-            "SELECT number, created, data, phase FROM tickets WHERE phase='pending' OR (phase='accepted' AND device=? AND created>?) ORDER BY number DESC LIMIT 200",
-            device,
+            "SELECT number, created, data FROM tickets WHERE created>? AND (phase='pending' OR (phase='accepted' AND device=?)) ORDER BY number DESC LIMIT 200",
             Date.now() - 86400000,
+            uuid(device) ? device : "",
           )
           .toArray()
           .map((row) => ({
             ...JSON.parse(row.data),
             code: receiptNumber(row.number),
             created: row.created,
-            phase: row.phase,
           })),
       );
     }
     const input = await request.json().catch(() => null);
+    if (path === "/api/qr/subscribe")
+      return this.push.register(input?.endpoint)
+        ? json({ ok: true })
+        : json({}, 400);
     if (path === "/api/qr/order") {
       const order = normalizeQrOrder(input);
       if (!order) return json({}, 400);
@@ -148,28 +178,60 @@ export class QrOrders {
           payload,
         )
         .one();
-      return json({ code: receiptNumber(result.number) }, 201);
+      const code = receiptNumber(result.number);
+      for (const socket of this.ctx.getWebSockets?.() ?? []) {
+        try {
+          socket.send(JSON.stringify({ code, tableId: order.tableId }));
+        } catch {}
+      }
+      if (this.ctx.waitUntil)
+        this.ctx.waitUntil(this.push.notify(new URL(request.url).origin));
+      return json({ code }, 201);
     }
-    if (!input || !/^\d{5,12}$/.test(input.code) || !uuid(input.device))
-      return json({}, 400);
-    const number = Number(input.code);
-    const next = path === "/api/qr/accept" ? "accepted" : "dismissed";
-    const result = this.sql
-      .exec(
-        "UPDATE tickets SET phase=?,device=? WHERE number=? AND (phase='pending' OR (phase=? AND device=?)) RETURNING data,created",
-        next,
-        input.device,
-        number,
-        next,
-        input.device,
-      )
-      .toArray()[0];
-    return result
-      ? json({
-          ...JSON.parse(result.data),
-          created: result.created,
-          code: input.code,
-        })
-      : json({}, 409);
+    return json({}, 404);
+  }
+
+  manager(request, path) {
+    const now = Date.now();
+    const cookie = request.headers
+      .get("Cookie")
+      ?.match(/(?:^|;\s*)bay_manager=([0-9a-f-]{36})(?:;|$)/)?.[1];
+    this.sql.exec("DELETE FROM manager_sessions WHERE expires<=?", now);
+    if (path.endsWith("/unlock")) {
+      const session = crypto.randomUUID();
+      this.sql.exec(
+        "INSERT INTO manager_sessions VALUES (?,?)",
+        session,
+        now + 14400000,
+      );
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "Cache-Control": "no-store",
+          "Set-Cookie":
+            "bay_manager=" +
+            session +
+            "; Path=/api/qr/manager; Secure; HttpOnly; SameSite=Strict; Max-Age=14400",
+        },
+      });
+    }
+    if (path.endsWith("/lock")) {
+      if (cookie)
+        this.sql.exec("DELETE FROM manager_sessions WHERE id=?", cookie);
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "Cache-Control": "no-store",
+          "Set-Cookie":
+            "bay_manager=; Path=/api/qr/manager; Secure; HttpOnly; SameSite=Strict; Max-Age=0",
+        },
+      });
+    }
+    return cookie &&
+      this.sql
+        .exec("SELECT id FROM manager_sessions WHERE id=?", cookie)
+        .toArray().length
+      ? json({ unlocked: true })
+      : json({}, 401);
   }
 }

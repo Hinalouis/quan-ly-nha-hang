@@ -2,10 +2,17 @@
   "use strict";
   const R = window.BayRender,
     K = window.BayKit,
+    teamCatalog = window.BAY_TEAM_CATALOG,
     baseAssets = { ...window.BAY_ASSETS },
     $ = (id) => document.getElementById(id),
     esc = R.esc,
     clone = R.clone;
+  for (const team of teamCatalog.teams) {
+    if (team.src) baseAssets[team.key] = team.src;
+  }
+  const catalogNames = new Map(
+    teamCatalog.teams.map((team) => [team.key, team.name]),
+  );
   // Keep the original poster intact and display two independently selectable photographic viewports.
   const originalArt = window.BAY_WEEKLY_ART;
   if (originalArt?.background)
@@ -159,6 +166,7 @@
   function assetName(k) {
     return (
       customAssets[k]?.name ||
+      catalogNames.get(k) ||
       names[k] ||
       String(k)
         .replace(/_/g, " ")
@@ -667,7 +675,7 @@
     const parent = p.reduce((a, k) => a[k], S());
     parent[last] = v;
   }
-  function field(path, label, type = "text", hint = "", max = 140) {
+  function field(path, label, type = "text", hint = "", max = 140, list = "") {
     let value = get(path) ?? "";
     return (
       '<div class="field"><label for="f-' +
@@ -691,7 +699,9 @@
           esc(path) +
           '" type="' +
           type +
-          '" value="' +
+          '"' +
+          (list ? ' list="' + esc(list) + '"' : "") +
+          ' value="' +
           esc(value) +
           '" ' +
           (type === "number"
@@ -728,6 +738,40 @@
           '">Xóa</button>'
         : "") +
       "</div></div></div>"
+    );
+  }
+  function teamFields(path, section, side, logoLabel) {
+    const id = "team-list-" + side;
+    const choices = teamCatalog
+      .options(section)
+      .map(
+        (team) =>
+          '<option value="' +
+          esc(team.name) +
+          '">' +
+          esc(team.league.toUpperCase()) +
+          "</option>",
+      )
+      .join("");
+    return (
+      field(
+        path + "." + side,
+        "Tên đội",
+        "text",
+        "Gõ tên hoặc chọn đội để tự điền logo.",
+        140,
+        id,
+      ) +
+      '<datalist id="' +
+      id +
+      '">' +
+      choices +
+      "</datalist>" +
+      '<div data-team-logo="' +
+      side +
+      '">' +
+      logoPicker(path + "." + side + "Logo", logoLabel) +
+      "</div>"
     );
   }
   function logoPicker(path, label) {
@@ -1261,11 +1305,9 @@
           "Để trống nếu dùng thời lượng chung.",
         ) +
         '<div class="dlg-group"><h3>Đội nhà</h3>' +
-        field(p + ".home", "Tên đội") +
-        logoPicker(p + ".homeLogo", "Logo đội nhà") +
+        teamFields(p, sec, "home", "Logo đội nhà") +
         '</div><div class="dlg-group"><h3>Đội khách</h3>' +
-        field(p + ".away", "Tên đội") +
-        logoPicker(p + ".awayLogo", "Logo đội khách") +
+        teamFields(p, sec, "away", "Logo đội khách") +
         '</div><label class="checkline"><input type="checkbox" data-row-toggle="' +
         esc(row.id) +
         '" ' +
@@ -1401,6 +1443,23 @@
     if (!lastEdit || lastEdit.path !== p || now - lastEdit.time > 1200)
       record();
     set(p, value);
+    const side =
+      mode === "sports" && p.match(/^sections\.(\d+)\.rows\.\d+\.(home|away)$/);
+    if (side) {
+      const logoPath = p + "Logo";
+      const key = teamCatalog.find(value, S().sections[+side[1]])?.key || "";
+      if (get(logoPath) !== key) {
+        set(logoPath, key);
+        const wrapper = e.target
+          .closest(".dlg-group")
+          ?.querySelector("[data-team-logo]");
+        if (wrapper)
+          wrapper.innerHTML = logoPicker(
+            logoPath,
+            side[2] === "home" ? "Logo đội nhà" : "Logo đội khách",
+          );
+      }
+    }
     lastEdit = { path: p, time: now };
     renderPreview();
     persist();

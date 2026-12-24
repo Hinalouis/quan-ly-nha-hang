@@ -50,3 +50,18 @@ test("New Year reference shows the 12 pictured fixtures with protected proportio
   assert.match(svg, /<g data-part="The BAY brand logo-1"[^>]*><image[^>]*preserveAspectRatio="xMidYMid meet"/);
   assert.equal((svg.match(/data-part="Featured away badge-1"/g) || []).length, 1);
 });
+
+test("Team names and short aliases resolve to available logos", () => {
+  require(path.join(root, "team-catalog-data.js"));
+  require(path.join(root, "team-catalog.js"));
+  const catalog = globalThis.BAY_TEAM_CATALOG;
+  for (const [id, count] of [["pl",20],["efl",24],["bbl",8],["test",12]]) {
+    const teams = catalog.teams.filter(team => team.league === id);
+    assert.equal(teams.length,count);
+    for (const team of teams) assert.ok(team.src || globalThis.BAY_ASSETS[team.key]);
+  }
+  assert.equal(catalog.find("Man. Utd", { id:"pl" })?.key,"man_united");
+  assert.equal(catalog.find("SPURS", { id:"pl" })?.key,"tottenham");
+  assert.equal(catalog.find("Windies", { id:"test" })?.key,"west_indies");
+  assert.equal(catalog.find("Manchester", { id:"pl" }),null);
+});
