@@ -1,0 +1,11 @@
+THE BAY – Poster Studio
+
+Chạy máy chủ HTTP theo hướng dẫn README.md ở gốc repo. Trang khung tự do là kit.html.
+
+Dữ liệu lưu trong trình duyệt. Nên dùng cùng thiết bị, cùng trình duyệt và cùng đường dẫn. Khi đổi thiết bị, chuyển bản cũ bằng cách xuất JSON từng tuần trong Weekly Archive rồi nhập lại. Xuất JSON riêng cho bản nháp chưa lưu vào kho. Dữ liệu trên tên miền cũ không tự chuyển sang bản này.
+
+Template Library áp dụng mẫu cho Sports. Asset Library chèn nền và sticker vào loại poster đang mở. Lớp & khóa cố định vị trí khi kéo. Tự căn đưa các thành phần bố cục về vị trí tự động. Chọn Khung tự do để thiết kế từ trang trống.
+
+Upcoming Weeks tạo bản sao từ hai bản nháp đang có. Tên phim và đội bóng là dữ liệu mẫu cần kiểm tra lại. Trận có ngày không nhận diện được sẽ ẩn với nhãn TBD. Cập nhật cả thời lượng từng trận nếu khác mức mặc định. Nhấn lưu mẫu để lưu phiên bản đã chỉnh vào kho.
+
+Bản nâng cấp độc lập sử dụng tài nguyên của trang The Bay do bạn cung cấp. Thư viện jsPDF kèm thông tin giấy phép trong pdf.js.
