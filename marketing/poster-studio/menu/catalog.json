@@ -2,43 +2,53 @@
   "categories": [
     {
       "id": "bay-c1",
-      "name": "Soft drinks"
+      "name": "Soft drinks",
+      "kind": "drink"
     },
     {
       "id": "bay-c2",
-      "name": "Beer, cider & wine"
+      "name": "Beer, cider & wine",
+      "kind": "drink"
     },
     {
       "id": "bay-c3",
-      "name": "Coffee"
+      "name": "Coffee",
+      "kind": "drink"
     },
     {
       "id": "bay-c4",
-      "name": "Spirits"
+      "name": "Spirits",
+      "kind": "drink"
     },
     {
       "id": "bay-c5",
-      "name": "Cocktails"
+      "name": "Cocktails",
+      "kind": "drink"
     },
     {
       "id": "bay-c6",
-      "name": "Smoothies & juice"
+      "name": "Smoothies & juice",
+      "kind": "drink"
     },
     {
       "id": "bay-c7",
-      "name": "Starters"
+      "name": "Starters",
+      "kind": "food"
     },
     {
       "id": "bay-c8",
-      "name": "Main course"
+      "name": "Main course",
+      "kind": "food"
     },
     {
       "id": "bay-c9",
-      "name": "Desserts"
+      "name": "Desserts",
+      "kind": "food"
     },
     {
       "id": "bay-c10",
-      "name": "Happy Hour"
+      "name": "Happy Hour",
+      "kind": "drink"
     }
   ],
   "products": [
