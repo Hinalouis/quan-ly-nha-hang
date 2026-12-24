@@ -1,0 +1,335 @@
+:root {
+  font:
+    16px/1.45 system-ui,
+    sans-serif;
+  color: #182b3d;
+  background: #f7f3e9;
+  --navy: #15293c;
+  --sand: #ebc272;
+  --paper: #fffcf6;
+  --border: #dfd9cb;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button:focus-visible,
+select:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #30838e;
+  outline-offset: 2px;
+}
+.hero {
+  min-height: clamp(255px, 36vw, 420px);
+  color: #fff7e9;
+  background-color: #15293c;
+  background-image:
+    linear-gradient(90deg, #101b2af0 0%, #1020346e 65%, #121e3966),
+    url("/menu/the-bay.webp");
+  background-position:
+    center,
+    left 47%;
+  background-size:
+    cover,
+    max(200%, 850px) auto;
+}
+nav,
+.hero-copy,
+main {
+  width: min(1080px, 100%);
+  margin: auto;
+  padding-inline: clamp(16px, 4vw, 42px);
+}
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-block: 16px;
+}
+.brand {
+  color: #fff5e0;
+  text-decoration: none;
+  font-weight: 850;
+  font-size: 20px;
+  letter-spacing: 0.13em;
+  line-height: 1.2;
+}
+.brand small {
+  display: block;
+  font-size: 10px;
+  color: #f0d49f;
+  letter-spacing: 0.1em;
+  margin-top: 4px;
+}
+nav select {
+  background: #101e31;
+  color: #fff5e0;
+  border: 1px solid #8f9086;
+  border-radius: 9px;
+  padding: 7px;
+}
+.hero-copy {
+  padding-block: clamp(23px, 5vw, 60px);
+}
+.hero-copy span {
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.105em;
+  color: #ffdc97;
+}
+h1 {
+  margin: 2px 0 4px;
+  font-size: clamp(46px, 9vw, 96px);
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+}
+.hero-copy p {
+  margin: 4px 0;
+  max-width: 33ch;
+  font-size: clamp(15px, 2.3vw, 20px);
+}
+main {
+  padding-block: 18px 108px;
+}
+.food-band {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 110px;
+  margin-bottom: 14px;
+  padding: 16px;
+  color: #fff7e9;
+  border-radius: 14px;
+  background: #2f392d linear-gradient(90deg, #151d20e8, #151d2044);
+  background-image:
+    linear-gradient(90deg, #172a31e8, #172a3155), url("/menu/the-bay.webp");
+  background-position:
+    center,
+    right 56%;
+  background-size:
+    cover,
+    max(200%, 850px) auto;
+}
+.food-band span {
+  font-weight: 750;
+  font-size: clamp(19px, 4vw, 29px);
+}
+.food-band small {
+  font-size: 10px;
+}
+input[type="search"] {
+  width: 100%;
+  background: var(--paper);
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.filters {
+  display: flex;
+  gap: 7px;
+  overflow: auto;
+  padding: 12px 2px;
+}
+.filters button,
+.floor button,
+.seats button {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--paper);
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+button.is-selected {
+  background: var(--navy);
+  color: #fff3d8;
+  border-color: var(--navy);
+}
+.category {
+  margin: 18px 0 24px;
+}
+.category h2 {
+  font-size: 22px;
+  line-height: 1.2;
+  margin: 0 0 10px;
+}
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 8px;
+}
+.product {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.product h3 {
+  font-size: 15px;
+  margin: 0;
+}
+.product small,
+.cart-row small {
+  display: block;
+  font-size: 12px;
+  color: #5c635f;
+}
+.product strong {
+  color: #1b655e;
+  font-size: 14px;
+}
+.add,
+.cart-row button {
+  background: #e7eee7;
+  border: 0;
+  border-radius: 8px;
+  min-width: 38px;
+  min-height: 38px;
+  font-weight: 800;
+  flex: none;
+}
+.cart-bar {
+  position: fixed;
+  z-index: 1;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  background: var(--navy);
+  color: #fff6e4;
+  padding: 11px max(14px, calc((100vw - 995px) / 2))
+    max(11px, env(safe-area-inset-bottom));
+  box-shadow: 0 -5px 20px #17243329;
+}
+.primary {
+  font-weight: 750;
+  background: var(--sand);
+  color: #1c2a3b;
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 14px;
+}
+dialog {
+  width: min(520px, calc(100% - 20px));
+  max-height: calc(100dvh - 24px);
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: inherit;
+  background: var(--paper);
+}
+dialog::backdrop {
+  background: #0c172bb0;
+}
+.dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.dialog-head h2 {
+  margin: 0;
+  font-size: 23px;
+}
+.close {
+  font-size: 22px;
+  border: 0;
+  border-radius: 8px;
+  background: #e8e7e0;
+}
+.cart-list {
+  margin: 9px 0;
+  display: grid;
+}
+.cart-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 9px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.location {
+  padding: 11px;
+  margin: 10px 0;
+  background: #f0ead9;
+  border-radius: 10px;
+}
+.location h3 {
+  font-size: 15px;
+  margin: 4px 0 7px;
+}
+.location label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 6px;
+  font-weight: 650;
+}
+.location select {
+  padding: 4px 9px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.floor {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 8px;
+  background: #e3dbc6;
+  border-radius: 9px;
+}
+.seats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+  margin-top: 8px;
+}
+.hint {
+  font-size: 13px;
+  color: #525d5e;
+  margin: 5px 0;
+}
+.total {
+  font-size: 19px;
+}
+.receipt {
+  display: block;
+  font-size: 48px;
+  letter-spacing: 0.12em;
+  margin-top: 6px;
+  color: #176257;
+}
+@media (max-width: 420px) {
+  .floor {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .cart-bar {
+    font-size: 13px;
+  }
+}

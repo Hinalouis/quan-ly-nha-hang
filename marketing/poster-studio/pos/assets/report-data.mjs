@@ -131,10 +131,32 @@ export function revisePaidBill(state, original, revised) {
       );
     }
   }
+  const stockDeducted = Object.assign(
+    Object.create(null),
+    original.stockDeducted,
+  );
+  if (!original.stockDeducted) {
+    const tracked = new Set(
+      state.products.filter((p) => p.trackStock).map((p) => p.id),
+    );
+    for (const item of original.items) {
+      if (tracked.has(item.productId))
+        stockDeducted[item.productId] =
+          (stockDeducted[item.productId] || 0) + item.qty;
+    }
+  }
   const products = state.products.map((product) => {
     const delta = deltas.get(product.id);
     if (!delta) return product;
-    const stock = product.trackStock ? product.stock - delta : product.stock;
+    const priorDeduction = stockDeducted[product.id] || 0;
+    const adjustment =
+      delta < 0
+        ? Math.max(delta, -priorDeduction)
+        : product.trackStock
+          ? delta
+          : 0;
+    const stock = product.stock - adjustment;
+    stockDeducted[product.id] = priorDeduction + adjustment;
     if (stock < 0 && product.trackStock)
       throw new Error(`Không đủ tồn kho cho ${product.name}.`);
     return {
@@ -153,6 +175,7 @@ export function revisePaidBill(state, original, revised) {
             items: revised.items,
             discount: revised.discount,
             method: revised.method,
+            stockDeducted,
           }
         : bill,
     ),

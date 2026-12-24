@@ -81,3 +81,14 @@
     padding-inline: 6px;
   }
 }
+
+.top {
+  background-color: #101f36;
+  background-image: linear-gradient(90deg, #101f36fa 15%, #101f36c9 65%, #101f36a1), url("/menu/the-bay.webp");
+  background-size: cover, max(200%, 1050px) auto;
+  background-position: center, left 42%;
+}
+.top .inbox-link { color: #17283d; background: #f6deb2; border: 0; font-weight: 750; }
+@media(max-width:500px) {
+  .top .inbox-link { padding: 6px 5px; font-size: 11px; white-space: nowrap; }
+}

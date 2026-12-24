@@ -155,3 +155,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--info); outline-
   .pos-nav-links button { font-size: 11px; }
   .nav-count { display: none; }
 }
+
+.manage-heading {
+  background-image: linear-gradient(95deg, #142641fa 18%, #142641ba 70%, #14264179), url("/menu/the-bay.webp");
+  background-position: center, left 44%;
+  background-size: cover, max(200%, 840px) auto;
+}

@@ -1,3 +1,4 @@
+import { deletePaidBill } from "./bills.mjs";
 import {
   billTotal,
   rangeFor,
@@ -667,7 +668,8 @@ export function managementViews({
   }
 
   function Sold() {
-    const { state } = useApp();
+    const { state, setState, toast } = useApp();
+    const [deleting, setDeleting] = useState(null);
     const [view, setView] = useState("orders");
     const [query, setQuery] = useState("");
     const [category, setCategory] = useState("");
@@ -754,9 +756,16 @@ export function managementViews({
                   .map((item) => item.qty + " × " + item.name)
                   .join(" · "),
                 h("strong", null, money.format(billTotal(bill))),
-                button("Chỉnh sửa", () => setSelected(bill), false, {
-                  "aria-label": "Chỉnh sửa " + bill.code,
-                }),
+                h(
+                  "div",
+                  { className: "row-actions" },
+                  button("Chỉnh sửa", () => setSelected(bill), false, {
+                    "aria-label": "Chỉnh sửa " + bill.code,
+                  }),
+                  button("Xóa", () => setDeleting(bill), false, {
+                    "aria-label": "Xóa " + bill.code,
+                  }),
+                ),
               ]),
               "Chưa có hóa đơn phù hợp.",
             )
@@ -772,6 +781,20 @@ export function managementViews({
                 }),
               ]),
             ),
+        deleting &&
+          h(Confirm, {
+            open: true,
+            title: "Xóa hóa đơn " + deleting.code + "?",
+            message:
+              "Hóa đơn sẽ bị xóa khỏi báo cáo, số đã bán và tồn kho sẽ được điều chỉnh. Thao tác không hoàn tác được.",
+            danger: true,
+            onCancel: () => setDeleting(null),
+            onOk: () => {
+              const next = deletePaidBill(state, deleting.id);
+              if (saveState(next, setState, toast, "Đã xóa " + deleting.code))
+                setDeleting(null);
+            },
+          }),
         selected &&
           (view === "orders"
             ? h(BillEditor, { bill: selected, close: () => setSelected(null) })

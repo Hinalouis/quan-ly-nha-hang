@@ -1,0 +1,798 @@
+{
+  "categories": [
+    {
+      "id": "bay-c1",
+      "name": "Soft drinks"
+    },
+    {
+      "id": "bay-c2",
+      "name": "Beer, cider & wine"
+    },
+    {
+      "id": "bay-c3",
+      "name": "Coffee"
+    },
+    {
+      "id": "bay-c4",
+      "name": "Spirits"
+    },
+    {
+      "id": "bay-c5",
+      "name": "Cocktails"
+    },
+    {
+      "id": "bay-c6",
+      "name": "Smoothies & juice"
+    },
+    {
+      "id": "bay-c7",
+      "name": "Starters"
+    },
+    {
+      "id": "bay-c8",
+      "name": "Main course"
+    },
+    {
+      "id": "bay-c9",
+      "name": "Desserts"
+    },
+    {
+      "id": "bay-c10",
+      "name": "Happy Hour"
+    }
+  ],
+  "products": [
+    {
+      "id": "bay-p1",
+      "name": "Coke",
+      "categoryId": "bay-c1",
+      "price": 20000
+    },
+    {
+      "id": "bay-p2",
+      "name": "Sprite",
+      "categoryId": "bay-c1",
+      "price": 20000
+    },
+    {
+      "id": "bay-p3",
+      "name": "Tonic",
+      "categoryId": "bay-c1",
+      "price": 20000
+    },
+    {
+      "id": "bay-p4",
+      "name": "Soda",
+      "categoryId": "bay-c1",
+      "price": 20000
+    },
+    {
+      "id": "bay-p5",
+      "name": "Diet Coke",
+      "categoryId": "bay-c1",
+      "price": 25000
+    },
+    {
+      "id": "bay-p6",
+      "name": "Red Bull",
+      "categoryId": "bay-c1",
+      "price": 25000
+    },
+    {
+      "id": "bay-p7",
+      "name": "Water",
+      "categoryId": "bay-c1",
+      "price": 10000
+    },
+    {
+      "id": "bay-p8",
+      "name": "Sai Gon Green",
+      "categoryId": "bay-c2",
+      "price": 20000
+    },
+    {
+      "id": "bay-p9",
+      "name": "Sai Gon Special",
+      "categoryId": "bay-c2",
+      "price": 30000
+    },
+    {
+      "id": "bay-p10",
+      "name": "Beer Viet",
+      "categoryId": "bay-c2",
+      "price": 25000
+    },
+    {
+      "id": "bay-p11",
+      "name": "Larue",
+      "categoryId": "bay-c2",
+      "price": 25000
+    },
+    {
+      "id": "bay-p12",
+      "name": "Tiger",
+      "categoryId": "bay-c2",
+      "price": 30000
+    },
+    {
+      "id": "bay-p13",
+      "name": "Heineken",
+      "categoryId": "bay-c2",
+      "price": 50000
+    },
+    {
+      "id": "bay-p14",
+      "name": "Tiger Crystal",
+      "categoryId": "bay-c2",
+      "price": 40000
+    },
+    {
+      "id": "bay-p15",
+      "name": "Da Lat Cider – Apple",
+      "categoryId": "bay-c2",
+      "price": 60000
+    },
+    {
+      "id": "bay-p16",
+      "name": "Da Lat Cider – Pineapple",
+      "categoryId": "bay-c2",
+      "price": 60000
+    },
+    {
+      "id": "bay-p17",
+      "name": "Strongbow Upside Down",
+      "categoryId": "bay-c2",
+      "price": 60000
+    },
+    {
+      "id": "bay-p18",
+      "name": "Corona",
+      "categoryId": "bay-c2",
+      "price": 90000
+    },
+    {
+      "id": "bay-p19",
+      "name": "East West Craft Beer – IPA",
+      "categoryId": "bay-c2",
+      "price": 90000
+    },
+    {
+      "id": "bay-p20",
+      "name": "East West Craft Beer – Pale Ale",
+      "categoryId": "bay-c2",
+      "price": 90000
+    },
+    {
+      "id": "bay-p21",
+      "name": "Stout (0.5L)",
+      "categoryId": "bay-c2",
+      "price": 150000
+    },
+    {
+      "id": "bay-p22",
+      "name": "Duvel",
+      "categoryId": "bay-c2",
+      "price": 160000
+    },
+    {
+      "id": "bay-p23",
+      "name": "Wine by Glass – Red",
+      "categoryId": "bay-c2",
+      "price": 110000
+    },
+    {
+      "id": "bay-p24",
+      "name": "Wine by Glass – White",
+      "categoryId": "bay-c2",
+      "price": 110000
+    },
+    {
+      "id": "bay-p25",
+      "name": "Wine by Glass – Rosé",
+      "categoryId": "bay-c2",
+      "price": 110000
+    },
+    {
+      "id": "bay-p26",
+      "name": "Wine by Bottle – Red",
+      "categoryId": "bay-c2",
+      "price": 500000
+    },
+    {
+      "id": "bay-p27",
+      "name": "Wine by Bottle – White",
+      "categoryId": "bay-c2",
+      "price": 500000
+    },
+    {
+      "id": "bay-p28",
+      "name": "Wine by Bottle – Rosé",
+      "categoryId": "bay-c2",
+      "price": 500000
+    },
+    {
+      "id": "bay-p29",
+      "name": "Sparkling Wine",
+      "categoryId": "bay-c2",
+      "price": 750000
+    },
+    {
+      "id": "bay-p30",
+      "name": "Espresso",
+      "categoryId": "bay-c3",
+      "price": 25000
+    },
+    {
+      "id": "bay-p31",
+      "name": "Cappuccino",
+      "categoryId": "bay-c3",
+      "price": 35000
+    },
+    {
+      "id": "bay-p32",
+      "name": "Latte",
+      "categoryId": "bay-c3",
+      "price": 40000
+    },
+    {
+      "id": "bay-p33",
+      "name": "Long Black",
+      "categoryId": "bay-c3",
+      "price": 25000
+    },
+    {
+      "id": "bay-p34",
+      "name": "VN Coffee",
+      "categoryId": "bay-c3",
+      "price": 20000
+    },
+    {
+      "id": "bay-p35",
+      "name": "Martini Bianco",
+      "categoryId": "bay-c4",
+      "price": 70000
+    },
+    {
+      "id": "bay-p36",
+      "name": "Martini Rosso",
+      "categoryId": "bay-c4",
+      "price": 70000
+    },
+    {
+      "id": "bay-p37",
+      "name": "Ricard",
+      "categoryId": "bay-c4",
+      "price": 70000
+    },
+    {
+      "id": "bay-p38",
+      "name": "Campari",
+      "categoryId": "bay-c4",
+      "price": 80000
+    },
+    {
+      "id": "bay-p39",
+      "name": "Bacardi Rum",
+      "categoryId": "bay-c4",
+      "price": 70000
+    },
+    {
+      "id": "bay-p40",
+      "name": "Captain Morgan Rum",
+      "categoryId": "bay-c4",
+      "price": 80000
+    },
+    {
+      "id": "bay-p41",
+      "name": "Malibu",
+      "categoryId": "bay-c4",
+      "price": 70000
+    },
+    {
+      "id": "bay-p42",
+      "name": "Gordon Gin",
+      "categoryId": "bay-c4",
+      "price": 70000
+    },
+    {
+      "id": "bay-p43",
+      "name": "Bombay Gin",
+      "categoryId": "bay-c4",
+      "price": 80000
+    },
+    {
+      "id": "bay-p44",
+      "name": "Smirnoff Vodka",
+      "categoryId": "bay-c4",
+      "price": 70000
+    },
+    {
+      "id": "bay-p45",
+      "name": "Absolut Vodka",
+      "categoryId": "bay-c4",
+      "price": 80000
+    },
+    {
+      "id": "bay-p46",
+      "name": "Tequila",
+      "categoryId": "bay-c4",
+      "price": 80000
+    },
+    {
+      "id": "bay-p47",
+      "name": "Sambuca",
+      "categoryId": "bay-c4",
+      "price": 90000
+    },
+    {
+      "id": "bay-p48",
+      "name": "Johnnie Walker Red",
+      "categoryId": "bay-c4",
+      "price": 70000
+    },
+    {
+      "id": "bay-p49",
+      "name": "Jack Daniel",
+      "categoryId": "bay-c4",
+      "price": 90000
+    },
+    {
+      "id": "bay-p50",
+      "name": "Jameson",
+      "categoryId": "bay-c4",
+      "price": 80000
+    },
+    {
+      "id": "bay-p51",
+      "name": "Jim Beam",
+      "categoryId": "bay-c4",
+      "price": 80000
+    },
+    {
+      "id": "bay-p52",
+      "name": "Maker’s Mark",
+      "categoryId": "bay-c4",
+      "price": 120000
+    },
+    {
+      "id": "bay-p53",
+      "name": "Remy Martin VSOP",
+      "categoryId": "bay-c4",
+      "price": 130000
+    },
+    {
+      "id": "bay-p54",
+      "name": "Mixer (add-on)",
+      "categoryId": "bay-c4",
+      "price": 10000
+    },
+    {
+      "id": "bay-p55",
+      "name": "Tequila Sunrise",
+      "categoryId": "bay-c5",
+      "price": 80000
+    },
+    {
+      "id": "bay-p56",
+      "name": "Mojito",
+      "categoryId": "bay-c5",
+      "price": 80000
+    },
+    {
+      "id": "bay-p57",
+      "name": "Passion Mojito",
+      "categoryId": "bay-c5",
+      "price": 80000
+    },
+    {
+      "id": "bay-p58",
+      "name": "Daiquiri",
+      "categoryId": "bay-c5",
+      "price": 80000
+    },
+    {
+      "id": "bay-p59",
+      "name": "Screwdriver",
+      "categoryId": "bay-c5",
+      "price": 80000
+    },
+    {
+      "id": "bay-p60",
+      "name": "Bloody Mary",
+      "categoryId": "bay-c5",
+      "price": 90000
+    },
+    {
+      "id": "bay-p61",
+      "name": "Long Island Iced Tea",
+      "categoryId": "bay-c5",
+      "price": 90000
+    },
+    {
+      "id": "bay-p62",
+      "name": "Cuba Libre",
+      "categoryId": "bay-c5",
+      "price": 80000
+    },
+    {
+      "id": "bay-p63",
+      "name": "Margarita",
+      "categoryId": "bay-c5",
+      "price": 80000
+    },
+    {
+      "id": "bay-p64",
+      "name": "White Russian",
+      "categoryId": "bay-c5",
+      "price": 90000
+    },
+    {
+      "id": "bay-p65",
+      "name": "Black Russian",
+      "categoryId": "bay-c5",
+      "price": 90000
+    },
+    {
+      "id": "bay-p66",
+      "name": "B 52",
+      "categoryId": "bay-c5",
+      "price": 80000
+    },
+    {
+      "id": "bay-p67",
+      "name": "Flatliner",
+      "categoryId": "bay-c5",
+      "price": 80000
+    },
+    {
+      "id": "bay-p68",
+      "name": "Smoothie Mango",
+      "categoryId": "bay-c6",
+      "price": 45000
+    },
+    {
+      "id": "bay-p69",
+      "name": "Smoothie Strawberry",
+      "categoryId": "bay-c6",
+      "price": 45000
+    },
+    {
+      "id": "bay-p70",
+      "name": "Smoothie Banana",
+      "categoryId": "bay-c6",
+      "price": 45000
+    },
+    {
+      "id": "bay-p71",
+      "name": "Smoothie Blueberry",
+      "categoryId": "bay-c6",
+      "price": 45000
+    },
+    {
+      "id": "bay-p72",
+      "name": "Smoothie Raspberry",
+      "categoryId": "bay-c6",
+      "price": 45000
+    },
+    {
+      "id": "bay-p73",
+      "name": "Orange Juice",
+      "categoryId": "bay-c6",
+      "price": 40000
+    },
+    {
+      "id": "bay-p74",
+      "name": "Passion Juice",
+      "categoryId": "bay-c6",
+      "price": 40000
+    },
+    {
+      "id": "bay-p75",
+      "name": "Lemon Juice",
+      "categoryId": "bay-c6",
+      "price": 40000
+    },
+    {
+      "id": "bay-p76",
+      "name": "Pineapple Juice",
+      "categoryId": "bay-c6",
+      "price": 40000
+    },
+    {
+      "id": "bay-p77",
+      "name": "Watermelon Juice",
+      "categoryId": "bay-c6",
+      "price": 40000
+    },
+    {
+      "id": "bay-p78",
+      "name": "Mango Juice",
+      "categoryId": "bay-c6",
+      "price": 40000
+    },
+    {
+      "id": "bay-p79",
+      "name": "Dragon Fruit Juice",
+      "categoryId": "bay-c6",
+      "price": 40000
+    },
+    {
+      "id": "bay-p80",
+      "name": "Pho Bo",
+      "categoryId": "bay-c7",
+      "price": 55000
+    },
+    {
+      "id": "bay-p81",
+      "name": "Pho Ga",
+      "categoryId": "bay-c7",
+      "price": 55000
+    },
+    {
+      "id": "bay-p82",
+      "name": "Fried Eggs with Bread",
+      "categoryId": "bay-c7",
+      "price": 50000
+    },
+    {
+      "id": "bay-p83",
+      "name": "Fried Eggs with Bacon",
+      "categoryId": "bay-c7",
+      "price": 75000
+    },
+    {
+      "id": "bay-p84",
+      "name": "Mixed Salad",
+      "categoryId": "bay-c7",
+      "price": 60000
+    },
+    {
+      "id": "bay-p85",
+      "name": "Chicken Salad",
+      "categoryId": "bay-c7",
+      "price": 70000
+    },
+    {
+      "id": "bay-p86",
+      "name": "Seafood Salad",
+      "categoryId": "bay-c7",
+      "price": 90000
+    },
+    {
+      "id": "bay-p87",
+      "name": "Spicy Chicken Salad",
+      "categoryId": "bay-c7",
+      "price": 85000
+    },
+    {
+      "id": "bay-p88",
+      "name": "French Fries",
+      "categoryId": "bay-c7",
+      "price": 50000
+    },
+    {
+      "id": "bay-p89",
+      "name": "Onion Rings",
+      "categoryId": "bay-c7",
+      "price": 50000
+    },
+    {
+      "id": "bay-p90",
+      "name": "Garlic Bread",
+      "categoryId": "bay-c7",
+      "price": 50000
+    },
+    {
+      "id": "bay-p91",
+      "name": "Ham Cheese Toast",
+      "categoryId": "bay-c8",
+      "price": 75000
+    },
+    {
+      "id": "bay-p92",
+      "name": "Club Sandwich",
+      "categoryId": "bay-c8",
+      "price": 90000
+    },
+    {
+      "id": "bay-p93",
+      "name": "Deep Fried Spring Rolls",
+      "categoryId": "bay-c8",
+      "price": 70000
+    },
+    {
+      "id": "bay-p94",
+      "name": "Vegetable Spring Rolls",
+      "categoryId": "bay-c8",
+      "price": 60000
+    },
+    {
+      "id": "bay-p95",
+      "name": "Tofu with Tomato Sauce",
+      "categoryId": "bay-c8",
+      "price": 60000
+    },
+    {
+      "id": "bay-p96",
+      "name": "Chickenburger",
+      "categoryId": "bay-c8",
+      "price": 80000
+    },
+    {
+      "id": "bay-p97",
+      "name": "Fishburger",
+      "categoryId": "bay-c8",
+      "price": 80000
+    },
+    {
+      "id": "bay-p98",
+      "name": "Beefburger",
+      "categoryId": "bay-c8",
+      "price": 80000
+    },
+    {
+      "id": "bay-p99",
+      "name": "Cheeseburger",
+      "categoryId": "bay-c8",
+      "price": 90000
+    },
+    {
+      "id": "bay-p100",
+      "name": "Double Cheeseburger",
+      "categoryId": "bay-c8",
+      "price": 140000
+    },
+    {
+      "id": "bay-p101",
+      "name": "Crispy Calamari with Rice",
+      "categoryId": "bay-c8",
+      "price": 90000
+    },
+    {
+      "id": "bay-p102",
+      "name": "Chicken Schnitzel",
+      "categoryId": "bay-c8",
+      "price": 90000
+    },
+    {
+      "id": "bay-p103",
+      "name": "Sea Bass Ginger & Lemon",
+      "categoryId": "bay-c8",
+      "price": 90000
+    },
+    {
+      "id": "bay-p104",
+      "name": "Fried Noodles – Beef",
+      "categoryId": "bay-c8",
+      "price": 70000
+    },
+    {
+      "id": "bay-p105",
+      "name": "Fried Noodles – Chicken",
+      "categoryId": "bay-c8",
+      "price": 70000
+    },
+    {
+      "id": "bay-p106",
+      "name": "Fried Noodles – Seafood",
+      "categoryId": "bay-c8",
+      "price": 70000
+    },
+    {
+      "id": "bay-p107",
+      "name": "Fried Rice – Beef",
+      "categoryId": "bay-c8",
+      "price": 70000
+    },
+    {
+      "id": "bay-p108",
+      "name": "Fried Rice – Chicken",
+      "categoryId": "bay-c8",
+      "price": 70000
+    },
+    {
+      "id": "bay-p109",
+      "name": "Fried Rice – Seafood",
+      "categoryId": "bay-c8",
+      "price": 70000
+    },
+    {
+      "id": "bay-p110",
+      "name": "Fried Noodles with Vegetables",
+      "categoryId": "bay-c8",
+      "price": 55000
+    },
+    {
+      "id": "bay-p111",
+      "name": "Spaghetti Bolognese",
+      "categoryId": "bay-c8",
+      "price": 90000
+    },
+    {
+      "id": "bay-p112",
+      "name": "Beef Steak with French Fries",
+      "categoryId": "bay-c8",
+      "price": 120000
+    },
+    {
+      "id": "bay-p113",
+      "name": "Sauteed Beef with Veggie and Rice",
+      "categoryId": "bay-c8",
+      "price": 90000
+    },
+    {
+      "id": "bay-p114",
+      "name": "Crispy Chicken with Rice",
+      "categoryId": "bay-c8",
+      "price": 90000
+    },
+    {
+      "id": "bay-p115",
+      "name": "Fish and Chips",
+      "categoryId": "bay-c8",
+      "price": 120000
+    },
+    {
+      "id": "bay-p116",
+      "name": "Chicken Parmesan",
+      "categoryId": "bay-c8",
+      "price": 120000
+    },
+    {
+      "id": "bay-p117",
+      "name": "Fruits Seasonal Plate",
+      "categoryId": "bay-c9",
+      "price": 50000
+    },
+    {
+      "id": "bay-p118",
+      "name": "Crepes with Honey",
+      "categoryId": "bay-c9",
+      "price": 60000
+    },
+    {
+      "id": "bay-p119",
+      "name": "Deep Fried Banana",
+      "categoryId": "bay-c9",
+      "price": 50000
+    },
+    {
+      "id": "bay-p120",
+      "name": "Jager Bombs – 4 (19:00–20:00)",
+      "categoryId": "bay-c10",
+      "price": 150000
+    }
+  ],
+  "tables": [
+    {
+      "id": "t1",
+      "number": 1,
+      "seats": 4
+    },
+    {
+      "id": "t2",
+      "number": 2,
+      "seats": 4
+    },
+    {
+      "id": "t3",
+      "number": 3,
+      "seats": 4
+    },
+    {
+      "id": "t4",
+      "number": 4,
+      "seats": 4
+    },
+    {
+      "id": "t5",
+      "number": 5,
+      "seats": 4
+    },
+    {
+      "id": "t6",
+      "number": 6,
+      "seats": 4
+    }
+  ]
+}

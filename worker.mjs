@@ -1,8 +1,12 @@
+import { qrApi } from "./qr-orders.mjs";
+export { QrOrders } from "./qr-orders.mjs";
+
 const json = (body, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/qr/")) return qrApi(request, env);
     if (url.pathname !== "/api/image")
       return new Response("Not found", { status: 404 });
     if (

@@ -18,6 +18,10 @@
       {
         "name": "IMAGES",
         "class_name": "ImageQueue"
+      },
+      {
+        "name": "QR_ORDERS",
+        "class_name": "QrOrders"
       }
     ]
   },
@@ -27,6 +31,15 @@
       "new_sqlite_classes": [
         "ImageQueue"
       ]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": [
+        "QrOrders"
+      ]
     }
-  ]
+  ],
+  "vars": {
+    "QR_STAFF_HASH": "d53a1fa9ded18f8e6e116c820a1a0a486ee8050f15eb6e6a903468e7a23eb3be"
+  }
 }
