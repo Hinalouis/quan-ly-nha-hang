@@ -488,8 +488,8 @@ async function init() {
   }
   $("language").value = language;
   const responses = await Promise.all([
-    fetch("/menu/catalog.json"),
-    fetch("/menu/languages.json"),
+    fetch("/menu/catalog.json?v=20261224-menu2"),
+    fetch("/menu/languages.json?v=20261224-menu2"),
   ]);
   if (responses.some((response) => !response.ok)) throw Error();
   [catalog, dictionary] = await Promise.all(
