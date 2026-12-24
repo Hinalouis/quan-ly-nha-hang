@@ -32,3 +32,21 @@ test("Editor scripts, styles and image sheets are bundled", () => {
       assert.ok(fs.statSync(path.join(root, file)).size > 0, file);
   }
 });
+
+test("New Year reference shows the 12 pictured fixtures with protected proportions", () => {
+  require(path.join(root, "sports-reference-art.js"));
+  const state = R.referenceSports();
+  const selection = R.selected(state);
+  assert.equal(selection.all.length, 12);
+  assert.deepEqual(
+    [selection.featured.row.home, selection.featured.row.away, selection.featured.row.time],
+    ["Man City", "Tottenham", "23:30"],
+  );
+  assert.equal(R.late(state, selection.featured.sec, selection.featured.row), true);
+  assert.equal(state.locks.layout, true);
+  const svg = R.svg(state, globalThis.BAY_ASSETS);
+  for (const id of ["pl", "bbl", "efl", "test"]) assert.ok(svg.includes(id + " panel"));
+  assert.match(svg, /<g data-part="Featured home badge-1"[^>]*><image[^>]*preserveAspectRatio="xMidYMid meet"/);
+  assert.match(svg, /<g data-part="The BAY brand logo-1"[^>]*><image[^>]*preserveAspectRatio="xMidYMid meet"/);
+  assert.equal((svg.match(/data-part="Featured away badge-1"/g) || []).length, 1);
+});

@@ -175,10 +175,13 @@
       mode: "sports",
       name: "Sports · Tuần Năm mới",
       weekStart: seedWeek,
-      state: { ...clone(R.DEFAULT), archiveWeek: seedWeek, format: "portrait" },
+      state: {
+        ...R.referenceSports(),
+        archiveWeek: seedWeek,
+        format: "portrait",
+      },
       summary: "Premier League · EFL · Big Bash League · Test Cricket",
-      detail:
-        "Bản lịch đã chuẩn bị; các trận quá giờ còn trong editor để bạn lựa chọn.",
+      detail: "Man City – Tottenham · 23:30 · Chủ nhật 3/1, theo ảnh mẫu.",
       prepared: true,
     },
     {
@@ -246,6 +249,24 @@
   }
   function entryById(id) {
     return archiveEntries().find((x) => x.id === id);
+  }
+  function isOldSample(draft) {
+    const comparable = clone(draft);
+    if (!["classic", "newyear"].includes(comparable.theme)) return false;
+    if (comparable.archiveWeek && comparable.archiveWeek !== seedWeek)
+      return false;
+    if (comparable.format && comparable.format !== "portrait") return false;
+    delete comparable.archiveWeek;
+    delete comparable.format;
+    comparable.theme = R.DEFAULT.theme;
+    const keys = Object.keys(R.DEFAULT);
+    return (
+      Object.keys(comparable).length === keys.length &&
+      keys.every(
+        (key) =>
+          JSON.stringify(comparable[key]) === JSON.stringify(R.DEFAULT[key]),
+      )
+    );
   }
   function setView(v) {
     view = v;
@@ -2091,7 +2112,7 @@
     choices = $("choices"),
     themes = {
       classic: "Classic Navy & Gold",
-      newyear: "New Year Edition",
+      newyear: "New Year Edition · Theo ảnh mẫu",
       stadium: "Stadium Edition",
       tropical: "Tropical Edition",
     };
@@ -2113,7 +2134,8 @@
     return {
       ...palettes.newyear,
       theme: id,
-      background: baseAssets["bg_" + id] ? "bg_" + id : "",
+      layout: id === "newyear" ? R.referenceSports().layout : "",
+      background: id !== "newyear" && baseAssets["bg_" + id] ? "bg_" + id : "",
     };
   }
   function dateText(day, opt) {
@@ -2290,6 +2312,10 @@
       if (go === "one") openArchiveEntry(entries[0]);
       else setView("archive");
     }
+    if (go === "reference-sports") {
+      openArchiveEntry(prepared[0]);
+      return;
+    }
     if (go === "templates")
       panel(
         "Template Library · Sports Events",
@@ -2456,15 +2482,17 @@
   (async () => {
     await prepareArtwork();
     Object.assign(baseAssets, await K.loadAssets());
-    drafts.sports.theme = "classic";
-    drafts.sports.archiveWeek = seedWeek;
+    drafts.sports = clone(prepared[0].state);
     drafts.movie.archiveWeek = seedWeek;
     db = await dbOpen();
     let saved = await dbGet("draft");
     if (saved?.drafts) {
       for (const k of Object.keys(defaults))
         if (valid(k, saved.drafts[k]))
-          drafts[k] = fillState(k, saved.drafts[k]);
+          drafts[k] =
+            k === "sports" && isOldSample(saved.drafts[k])
+              ? clone(prepared[0].state)
+              : fillState(k, saved.drafts[k]);
       if (modes[saved.mode]) mode = saved.mode;
       if (saved.customAssets) customAssets = saved.customAssets;
       if (saved.tabs)
@@ -2511,7 +2539,19 @@
         notify("Không mở được ảnh đã chọn.");
       }
     }
-    setView(location.search.includes("archive") ? "archive" : "editor");
+    const route = new URLSearchParams(location.search);
+    if (route.get("sports") === "reference") {
+      archiveWeek = seedWeek;
+      openArchiveEntry(prepared[0]);
+      return;
+    }
+    if (
+      /^\d{4}-\d{2}-\d{2}$/.test(route.get("archive") || "") &&
+      !Number.isNaN(Date.parse(route.get("archive")))
+    ) {
+      archiveWeek = monday(route.get("archive"));
+    }
+    setView(route.has("archive") ? "archive" : "editor");
     persist();
   })();
 })();

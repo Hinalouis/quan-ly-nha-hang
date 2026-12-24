@@ -250,6 +250,445 @@
     }
     return [words.slice(0, best).join(" "), words.slice(best).join(" ")];
   }
+  const REF = "newyear-reference";
+  function referenceSports() {
+    const state = clone(DEFAULT);
+    state.theme = "newyear";
+    state.layout = REF;
+    state.featureId = "mci-tot";
+    state.locks = { bg: true, brand: true, layout: true, decor: false };
+    state.panel = "#FBF7EC";
+    state.ink = "#080D20";
+    for (const section of state.sections)
+      for (const row of section.rows) row.enabled = true;
+    state.sections.find((section) => section.id === "test").rows[0].date =
+      "3RD TEST • 3–7 JAN 2027";
+    return state;
+  }
+
+  function referenceElements(s, assets, gradientId) {
+    const { featured, groups } = selected(s);
+    const slots = {
+      pl: [16, 568, 540, 492, "ref_pl"],
+      bbl: [568, 568, 538, 496, "ref_bbl"],
+      efl: [16, 1073, 540, 262, "ref_efl"],
+      test: [568, 1073, 538, 262, ""],
+    };
+    // Use the flexible renderer for schedules that need more room or different leagues.
+    const limits = { pl: 4, bbl: 4, efl: 2, test: 1 };
+    if (
+      !featured ||
+      !groups.length ||
+      groups.some(
+        (section) =>
+          !Object.hasOwn(slots, section.id) ||
+          section.rows.length > limits[section.id],
+      )
+    )
+      return makeElements(s, assets);
+
+    const art = g.BAY_SPORT_ART ?? {};
+    const marks = art.images ?? {};
+    const unit = (value) => (value * W) / 1122;
+    const els = [];
+    const { navy, ink, panel } = s;
+    const metal = "url(#" + gradientId + "-gold)";
+    const cream = "url(#" + gradientId + "-cream)";
+    const rect = (name, x, y, w, h, fill, r = 0, stroke = "", sw = 0) =>
+      els.push({
+        t: "rect",
+        name,
+        x: unit(x),
+        y: unit(y),
+        w: unit(w),
+        h: unit(h),
+        fill,
+        r: unit(r),
+        stroke,
+        sw: unit(sw),
+      });
+    const line = (name, x1, y1, x2, y2, stroke, sw = 1) =>
+      els.push({
+        t: "line",
+        name,
+        x1: unit(x1),
+        y1: unit(y1),
+        x2: unit(x2),
+        y2: unit(y2),
+        stroke,
+        sw: unit(sw),
+        opacity: 1,
+      });
+    const path = (name, d, fill, stroke = "", sw = 0) =>
+      els.push({ t: "path", name, d, scale: unit(1), fill, stroke, sw });
+    const text = (name, value, x, y, w, h, maxSize, options = {}) => {
+      const {
+        align = "center",
+        strong = false,
+        color = ink,
+        key = "",
+      } = options;
+      const words = Array.isArray(value) ? value : [String(value ?? "")];
+      const width = (str) =>
+        [...str].reduce(
+          (sum, ch) =>
+            sum +
+            (strong && art.widths?.[ch] !== undefined
+              ? art.widths[ch]
+              : /[ilI1 .,·]/.test(ch)
+                ? 0.31
+                : /[MW@]/.test(ch)
+                  ? 0.88
+                  : 0.59),
+          0,
+        );
+      const size = Math.min(
+        maxSize,
+        w / Math.max(1, ...words.map(width)),
+        h / (words.length * 1.05),
+      );
+      els.push({
+        t: "text",
+        name,
+        value: words,
+        x: unit(x),
+        y: unit(y),
+        w: unit(w),
+        h: unit(h),
+        size: unit(size),
+        color,
+        bold: true,
+        align,
+        key,
+        font: strong
+          ? "Bay Poster, Arial, sans-serif"
+          : "Arial, Helvetica, sans-serif",
+      });
+    };
+    const image = (name, key, x, y, w, h, fit = "meet") => {
+      const src = key?.startsWith("data:image/")
+        ? key
+        : marks["ref_" + key] || marks[key] || assets[key];
+      if (src)
+        els.push({
+          t: "image",
+          name,
+          src,
+          x: unit(x),
+          y: unit(y),
+          w: unit(w),
+          h: unit(h),
+          fit,
+        });
+    };
+    const band = (name, x, y, w, h, notch) =>
+      path(
+        name,
+        `M${x} ${y}H${x + w}l-${notch} ${h / 2} ${notch} ${h / 2}H${x}l${notch} -${h / 2}Z`,
+        metal,
+      );
+
+    rect("Background", 0, 0, 1122, 1403, "#071835");
+    if (s.background) {
+      image("Custom background", s.background, 0, 0, 1122, 1403, "cover");
+      rect("Background veil", 0, 0, 1122, 1403, "#03153266");
+    } else {
+      image("Background photo", "ref_stadium", 0, 0, 1122, 283, "stretch");
+    }
+    text("Title", s.title, 176, 7, 716, 87, 74, {
+      color: "#FFFFFF",
+      strong: true,
+      key: "title",
+    });
+    text("Venue", s.venue, 215, 87, 637, 56, 50, {
+      color: "#F7D15E",
+      strong: true,
+      key: "venue",
+    });
+    image("The BAY brand logo", s.brand, 896, 5, 206, 201);
+    band("Week band", 274, 154, 571, 53, 18);
+    text("Week", s.week, 308, 158, 505, 43, 35, { key: "week", strong: true });
+    line("Timezone left rule", 267, 227, 375, 227, "#EAC656", 2);
+    line("Timezone right rule", 748, 227, 856, 227, "#EAC656", 2);
+    text("Timezone", s.timezone, 378, 212, 367, 28, 23, {
+      key: "timezone",
+      color: "#FFFFFF",
+    });
+
+    const { sec, row } = featured;
+    rect("Featured match panel", 22, 275, 1077, 278, cream, 24, metal, 6);
+    rect("Featured inset", 29, 282, 1063, 264, "none", 19, "#FFFFFFAA", 2);
+    path(
+      "Match of the week ribbon",
+      "M290 249H830Q849 249 846 267L836 287Q831 302 815 302H307Q290 302 284 286L276 267Q272 249 290 249Z",
+      metal,
+      "#DBB95A",
+      2,
+    );
+    text("Feature heading", "MATCH OF THE WEEK", 292, 254, 540, 44, 39, {
+      strong: true,
+    });
+    image("Feature league badge", slots[sec.id]?.[4], 380, 306, 76, 76);
+    text(
+      "Feature league",
+      sec.name,
+      slots[sec.id]?.[4] ? 459 : 364,
+      318,
+      slots[sec.id]?.[4] ? 308 : 394,
+      50,
+      37,
+      { strong: true, align: slots[sec.id]?.[4] ? "left" : "center" },
+    );
+    rect("Featured date band", 449, 381, 224, 47, metal, 24);
+    text("Feature date", row.date, 453, 384, 216, 41, 31, { strong: true });
+    line("Feature kickoff left rule", 386, 486, 451, 486, "#D5A634", 4);
+    line("Feature kickoff right rule", 671, 486, 735, 486, "#D5A634", 4);
+    rect("Feature kickoff backing", 467, 453, 188, 70, navy, 16);
+    text("Feature time", row.time, 475, 454, 172, 69, 53, {
+      strong: true,
+      color: "#FFFFFF",
+    });
+    image("Featured home badge", row.homeLogo, 138, 309, 227, 177);
+    image("Featured away badge", row.awayLogo, 777, 293, 181, 194);
+    text("Featured home team", row.home.toUpperCase(), 76, 490, 350, 50, 42, {
+      strong: true,
+    });
+    text("Featured away team", row.away.toUpperCase(), 741, 490, 297, 50, 41, {
+      strong: true,
+    });
+
+    for (const section of groups) {
+      const [x, y, w, h, badge] = slots[section.id];
+      rect(section.id + " panel", x, y, w, h, cream, 16, metal, 4);
+      rect(
+        section.id + " inset",
+        x + 4,
+        y + 4,
+        w - 8,
+        h - 8,
+        "none",
+        12,
+        "#FFFFFFA0",
+        2,
+      );
+      drawLeagueHeading(section, x, y, w, badge);
+      if (section.id === "test") drawTest(section.rows[0], x, y);
+      else if (section.id === "bbl") drawBigBash(section.rows, x, y);
+      else drawFootball(section.rows, x, y, w, h);
+    }
+    band("Footer band", 57, 1346, 1005, 48, 16);
+    text("Venue address", s.address, 90, 1347, 940, 45, 35, {
+      strong: true,
+      key: "address",
+    });
+    return { els };
+
+    function drawLeagueHeading(section, x, y, w, badge) {
+      if (section.id === "test") {
+        path(
+          "Cricket ball",
+          `M${x + 94} ${y + 47}a30 30 0 1 0 60 0a30 30 0 1 0-60 0`,
+          "#B91A17",
+        );
+        for (const offset of [0, 5, 10])
+          path(
+            "Cricket ball seam",
+            `M${x + 99 + offset} ${y + 68}q8-24 37-49`,
+            "none",
+            "#F9EBDB",
+            1.15,
+          );
+      } else {
+        const box =
+          section.id === "pl"
+            ? [90, 4, 79, 79]
+            : section.id === "bbl"
+              ? [43, 3, 98, 98]
+              : [48, 3, 65, 79];
+        image(
+          section.id + " league badge",
+          badge,
+          x + box[0],
+          y + box[1],
+          box[2],
+          box[3],
+        );
+      }
+      const offset = { pl: 171, bbl: 186, efl: 153, test: 211 }[section.id];
+      if (section.id !== "pl")
+        line(
+          "Heading rule",
+          x + offset - 23,
+          y + 16,
+          x + offset - 23,
+          y + 69,
+          "#C9A452",
+          2,
+        );
+      text(
+        "Panel heading",
+        section.name,
+        x + offset,
+        y + 12,
+        w - offset - 15,
+        56,
+        35,
+        { strong: true, align: "left" },
+      );
+    }
+
+    function drawFootball(rows, x, y, w, height) {
+      const clusters = [];
+      for (const row of rows) {
+        if (clusters.at(-1)?.date !== row.date)
+          clusters.push({ date: row.date, rows: [] });
+        clusters.at(-1).rows.push(row);
+      }
+      const interval = Math.min(
+        84,
+        (height - 81 - clusters.length * 35) / rows.length,
+      );
+      let top = y + 75;
+      for (const cluster of clusters) {
+        rect("Fixture date band", x + 167, top, 231, 33, metal, 16);
+        text("Match date", cluster.date, x + 176, top + 1, 213, 30, 25, {
+          strong: true,
+        });
+        top += 35;
+        for (const row of cluster.rows) {
+          drawTeams(row, x, top, w, interval, false);
+          top += interval;
+          if (row !== rows.at(-1))
+            line("Fixture divider", x + 15, top, x + w - 18, top, "#B8B0A0");
+        }
+      }
+    }
+
+    function drawBigBash(rows, x, y) {
+      let top = y + 91;
+      for (const row of rows) {
+        rect("Fixture date band", x + 137, top, 271, 30, metal, 15);
+        text(
+          "Match date and time",
+          row.date + " • " + row.time,
+          x + 142,
+          top,
+          260,
+          30,
+          23,
+          { strong: true },
+        );
+        drawTeams(row, x, top + 28, 538, 72, true);
+        if (row !== rows.at(-1))
+          line(
+            "Fixture divider",
+            x + 15,
+            top + 101,
+            x + 524,
+            top + 101,
+            "#B8B0A0",
+          );
+        top += 101;
+      }
+    }
+
+    function drawTeams(row, x, top, w, height, cricket) {
+      const before = els.length;
+      const logo = Math.min(height - (cricket ? 3 : 6), 77);
+      const logoY = top + (height - logo) / 2;
+      const middle = x + w * (cricket ? 0.49 : 0.52);
+      const timeWidth = cricket ? 46 : 84;
+      const homeText = x + (cricket ? 120 : 112);
+      const awayText = middle + (cricket ? 50 : 133);
+      const awayLogo = cricket ? x + w - 111 : middle + 46;
+      image(
+        "Home badge",
+        row.homeLogo,
+        x + 13,
+        logoY,
+        cricket ? 102 : 93,
+        logo,
+      );
+      image(
+        "Away badge",
+        row.awayLogo,
+        awayLogo,
+        logoY,
+        cricket ? 104 : 86,
+        logo,
+      );
+      text(
+        "Home team",
+        wrapWords(row.home, 11),
+        homeText,
+        top + 3,
+        middle - timeWidth / 2 - homeText - 5,
+        height - 6,
+        27,
+        { align: "left" },
+      );
+      text(
+        "Away team",
+        wrapWords(row.away, cricket ? 10 : 9),
+        awayText,
+        top + 3,
+        (cricket ? awayLogo : x + w - 9) - awayText - 4,
+        height - 6,
+        27,
+        { align: "left" },
+      );
+      rect(
+        "Kickoff band",
+        middle - timeWidth / 2,
+        top + height / 2 - 15,
+        timeWidth,
+        31,
+        metal,
+        9,
+      );
+      text(
+        cricket ? "Fixture versus" : "Match time",
+        cricket ? "VS" : row.time,
+        middle - timeWidth / 2 + 2,
+        top,
+        timeWidth - 4,
+        height,
+        cricket ? 18 : 23,
+        { strong: true },
+      );
+      for (let i = before; i < els.length; i++)
+        els[i].slot = "ref-" + row.id + "-" + (i - before);
+    }
+
+    function drawTest(row, x, y) {
+      rect("Fixture date band", x + 84, y + 81, 359, 37, metal, 20);
+      text("Match date", row.date, x + 91, y + 82, 345, 35, 25, {
+        strong: true,
+      });
+      for (const [name, logo, left] of [
+        [row.home, row.homeLogo, 39],
+        [row.away, row.awayLogo, 369],
+      ]) {
+        rect(
+          "Flag frame",
+          x + left,
+          y + 126,
+          115,
+          72,
+          "#FFFFFF",
+          0,
+          "#C4C0B6",
+          1,
+        );
+        image("National flag", logo, x + left + 1, y + 127, 113, 70, "stretch");
+        text("Test team", name, x + left - 21, y + 201, 156, 39, 31);
+      }
+      rect("Kickoff band", x + 204, y + 156, 111, 40, metal, 13);
+      text("Match time", row.time, x + 209, y + 159, 101, 33, 28, {
+        strong: true,
+      });
+    }
+  }
   function makeElements(s, assets) {
     const els = [];
     const R = (name, x, y, w, h, fill, r = 0, stroke = "", sw = 0) =>
@@ -1011,13 +1450,18 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&apos;");
+  let referenceSerial = 0;
   function svg(s, assets, mode = "sports", format = "portrait") {
+    const isReference = mode === "sports" && s.layout === REF;
+    const gradientId = isReference ? "bay-reference-" + ++referenceSerial : "";
     const { els } =
       mode === "movie"
         ? extraElements(s, assets, "movie")
         : mode === "event"
           ? extraElements(s, assets, "event")
-          : makeElements(s, assets);
+          : isReference
+            ? referenceElements(s, assets, gradientId)
+            : makeElements(s, assets);
     for (const item of s.decals || []) {
       const w = Math.max(32, Math.min(1080, +item.size || 140));
       if (item.key === "frame")
@@ -1049,6 +1493,24 @@
     const scale = Math.min(ow / W, oh / H),
       dx = (ow - W * scale) / 2,
       dy = (oh - H * scale) / 2;
+    const definitions = isReference
+      ? "<defs>" +
+        (g.BAY_SPORT_ART?.font
+          ? "<style>@font-face{font-family:Bay Poster;src:url(" +
+            g.BAY_SPORT_ART.font +
+            ') format("woff2");font-weight:400 900}</style>'
+          : "") +
+        '<linearGradient id="' +
+        gradientId +
+        '-gold"><stop stop-color="#B88817"/><stop offset=".26" stop-color="#EAC657"/><stop offset=".52" stop-color="#FFEA9B"/><stop offset=".76" stop-color="' +
+        esc(s.gold) +
+        '"/><stop offset="1" stop-color="#B0851D"/></linearGradient>' +
+        '<linearGradient id="' +
+        gradientId +
+        '-cream" x2=".95" y2="1"><stop stop-color="#EDE5D2"/><stop offset=".40" stop-color="' +
+        esc(s.panel) +
+        '"/><stop offset=".71" stop-color="#FCF9F1"/><stop offset="1" stop-color="#EFE6D2"/></linearGradient></defs>'
+      : "";
     return (
       '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' +
       ow +
@@ -1058,7 +1520,9 @@
       ow +
       " " +
       oh +
-      '" role="img" aria-label="Poster The BAY"><rect width="' +
+      '" role="img" aria-label="Poster The BAY">' +
+      definitions +
+      '<rect width="' +
       ow +
       '" height="' +
       oh +
@@ -1094,6 +1558,20 @@
                   : "") +
                 "/>"
               );
+            if (a.t === "path")
+              return (
+                '<path d="' +
+                esc(a.d) +
+                '" transform="scale(' +
+                a.scale +
+                ')" fill="' +
+                esc(a.fill) +
+                '" stroke="' +
+                esc(a.stroke || "none") +
+                '" stroke-width="' +
+                a.sw +
+                '"/>'
+              );
             if (a.t === "line")
               return (
                 '<line x1="' +
@@ -1124,8 +1602,12 @@
                 a.h +
                 '" href="' +
                 esc(a.src) +
-                '" preserveAspectRatio="xMidYMid ' +
-                (a.fit === "cover" ? "slice" : "meet") +
+                '" preserveAspectRatio="' +
+                (a.fit === "stretch"
+                  ? "none"
+                  : a.fit === "cover"
+                    ? "xMidYMid slice"
+                    : "xMidYMid meet") +
                 '"/>'
               );
             let x =
@@ -1154,7 +1636,9 @@
               esc(a.color) +
               '" text-anchor="' +
               anchor +
-              '" font-family="Arial, Helvetica, sans-serif" font-size="' +
+              '" font-family="' +
+              esc(a.font || "Arial, Helvetica, sans-serif") +
+              '" font-size="' +
               a.size +
               '" font-weight="' +
               (a.bold ? "700" : "400") +
@@ -1210,6 +1694,7 @@
     W,
     H,
     DEFAULT,
+    referenceSports,
     MOVIE,
     EVENT,
     FORMATS,
