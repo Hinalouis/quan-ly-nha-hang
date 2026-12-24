@@ -1,0 +1,9 @@
+{
+  "name": "quan-ly-nha-hang",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./marketing/poster-studio",
+    "html_handling": "auto-trailing-slash"
+  }
+}
