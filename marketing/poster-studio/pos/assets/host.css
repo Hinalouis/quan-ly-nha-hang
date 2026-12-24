@@ -1,0 +1,83 @@
+.top {
+  padding: 10px clamp(12px, 3vw, 30px);
+  background: #101f36;
+  gap: 9px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #fff9ee;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+}
+.brand small {
+  display: block;
+  color: #cfdbeb;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.brand-tile {
+  padding: 8px 7px;
+  background: #f0cc82;
+  color: #101f36;
+  border-radius: 10px;
+}
+.top #timeline,
+.pos-tools summary {
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 8px;
+}
+.pos-tools {
+  position: relative;
+}
+.pos-tools summary {
+  cursor: pointer;
+  border: 1px solid #496181;
+}
+.pos-tools > div {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 7px);
+  z-index: 5;
+  display: grid;
+  gap: 3px;
+  width: 210px;
+  padding: 7px;
+  background: #172b49;
+  border-radius: 10px;
+  box-shadow: 0 10px 24px #07172e44;
+}
+.pos-tools > div > * {
+  padding: 8px 10px;
+  text-align: left;
+  border: 0;
+  border-radius: 6px;
+}
+.pos-tools > div > *:hover {
+  background: #2d4668;
+}
+.note {
+  padding: 4px clamp(12px, 3vw, 30px);
+  font-size: 11px;
+}
+@media (max-width: 430px) {
+  .brand {
+    font-size: 12px;
+    gap: 7px;
+  }
+  .brand small {
+    font-size: 10px;
+  }
+  .top {
+    gap: 5px;
+    padding-inline: 8px;
+  }
+  .top #timeline,
+  .pos-tools summary {
+    padding-inline: 6px;
+  }
+}
