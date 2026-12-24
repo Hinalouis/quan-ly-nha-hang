@@ -299,6 +299,7 @@ function showCart() {
           showCart();
         }),
       );
+    seats.append(node("span", tableLabel(table.id), "seat-table"));
     location.append(
       label,
       node(

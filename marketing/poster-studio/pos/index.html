@@ -5,7 +5,7 @@
 </style><link rel="stylesheet" href="assets/host.css"></head><body><header class="top">
   <div class="brand"><span class="brand-tile">TB</span><div>THE BAY <small>Quản lý nhà hàng</small></div></div>
   <div class="spacer"></div>
-  <a class="inbox-link" href="/pos/inbox/">Đơn QR</a>
+  <a class="inbox-link" href="/pos/inbox/">Đơn QR<span id="qr-pending" hidden></span></a>
   <button id="timeline" class="primary">Nhật ký đơn hàng</button>
   <details class="pos-tools"><summary>Tiện ích</summary><div>
     <a href="/pos/qr/">In mã QR tại bàn</a><a href="/menu/">Thực đơn khách</a><a href="/">Poster Studio</a><a href="/kit">Kho thiết kế</a><a href="/ai/">Tạo ảnh AI</a>
@@ -22,4 +22,4 @@ const $=id=>document.getElementById(id);for(let i=1;i<=6;i++){let img=new Image(
 document.querySelector(".pos-tools").addEventListener("click", event => {
   if (event.target.closest("button")) event.currentTarget.open = false;
 });
-</script><script src="timeline.js"></script></body></html>
+</script><script src="timeline.js"></script><script type="module" src="/pos/inbox/badge.mjs"></script></body></html>

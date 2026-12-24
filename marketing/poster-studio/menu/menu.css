@@ -333,3 +333,24 @@ dialog::backdrop {
     font-size: 13px;
   }
 }
+
+.seats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas: ". north ." "west table east" ". south .";
+  align-items: center;
+}
+.seats button { padding: 6px 3px; white-space: normal; }
+.seats button:nth-child(1) { grid-area: north; }
+.seats button:nth-child(2) { grid-area: east; }
+.seats button:nth-child(3) { grid-area: south; }
+.seats button:nth-child(4) { grid-area: west; }
+.seat-table {
+  grid-area: table;
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  text-align: center;
+  background: #decbaa;
+  border-radius: 11px;
+  font-weight: 750;
+}

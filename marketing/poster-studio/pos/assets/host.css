@@ -92,3 +92,12 @@
 @media(max-width:500px) {
   .top .inbox-link { padding: 6px 5px; font-size: 11px; white-space: nowrap; }
 }
+
+#qr-pending:not([hidden]) {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #963b23;
+  color: #fff;
+}
