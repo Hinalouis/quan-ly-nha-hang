@@ -237,6 +237,7 @@ async function run(item, send = false) {
 }
 open.onsuccess = async () => {
   db = open.result;
+  $("save").disabled = false;
   const rows = await draw();
   $("request").disabled = false;
   const pending = rows.find((x) => x.state === "pending");

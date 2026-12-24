@@ -20,3 +20,9 @@ Chạy kiểm thử với Node.js 20 trở lên bằng `node --test`.
 ## Cloudflare Workers
 
 [Poster Studio](https://quan-ly-nha-hang.ngocanhle2406.workers.dev/) dùng Workers Static Assets. Workers Builds chạy `npx wrangler deploy` từ thư mục gốc của nhánh `main`. Thư mục được xuất bản là `marketing/poster-studio`.
+
+### Đơn hàng và ảnh AI
+
+- `/pos/` lưu đơn, bàn, kho và thiết lập ở localStorage của trình duyệt. Menu mẫu tháng 6/2025. Kiểm tra giá và thông tin thanh toán trước khi bán. Dùng chức năng sao lưu trước khi khôi phục dữ liệu từ nơi khác.
+- `/ai/` tự lưu nháp trên thiết bị. Bấm Request để gửi mô tả đến Workers AI (FLUX.1 Schnell). Tối đa 10 yêu cầu/ngày cho toàn website theo giờ Việt Nam, tính cả lượt lỗi. Trang công khai nên khách cũng có thể dùng hạn mức. Lịch sử và ảnh đã nhận lưu tại trình duyệt.
+- Worker sử dụng Durable Object ImageQueue. Mỗi yêu cầu có mã truy xuất ngẫu nhiên riêng, cần giữ kín. Máy chủ xóa mô tả sau khi xử lý và lên lịch xóa kết quả sau 24 giờ. Dùng lệnh `npx wrangler dev` nếu cần chạy thử API, thay vì chỉ chạy máy chủ tĩnh. Workers AI sử dụng tài nguyên tài khoản Cloudflare.
