@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tạo ảnh AI · The Bay</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #eff3f7;
+        color: #102546;
+        font: 15px/1.55 system-ui;
+      }
+      header {
+        background: #081b35;
+        color: white;
+      }
+      nav,
+      main {
+        max-width: 1160px;
+        margin: auto;
+        padding: 20px;
+      }
+      nav,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      nav strong {
+        margin-right: auto;
+        color: #f3ce70;
+        letter-spacing: 1px;
+      }
+      nav a {
+        color: white;
+        text-decoration: none;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0 0 12px;
+      }
+      h1 {
+        font-size: 30px;
+      }
+      h2 {
+        font-size: 19px;
+      }
+      main {
+        padding-top: 32px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin: 20px 0 32px;
+      }
+      section,
+      article {
+        padding: 22px;
+        background: white;
+        border-radius: 17px;
+        border: 1px solid #dae1ea;
+        min-width: 0;
+      }
+      label {
+        font-weight: 650;
+        display: block;
+        margin: 14px 0 6px;
+      }
+      textarea,
+      select {
+        resize: vertical;
+        width: 100%;
+        font: inherit;
+        border: 1px solid #b8c7db;
+        border-radius: 10px;
+        padding: 12px;
+        background: white;
+        color: inherit;
+      }
+      button,
+      .btn {
+        font: inherit;
+        font-weight: 650;
+        cursor: pointer;
+        text-decoration: none;
+        border: none;
+        background: #e8eff7;
+        color: #102546;
+        border-radius: 9px;
+        padding: 9px 14px;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      #request {
+        background: #f4cb62;
+        padding: 13px 28px;
+      }
+      small,
+      .muted {
+        color: #526782;
+        font-size: 13px;
+      }
+      .row {
+        margin: 16px 0;
+        gap: 9px;
+      }
+      #preview {
+        background: #0c2141;
+        color: white;
+        text-align: center;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        min-height: 295px;
+      }
+      #preview img {
+        max-height: 450px;
+      }
+      img {
+        width: 100%;
+        object-fit: contain;
+        border-radius: 10px;
+      }
+      #history {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(246px, 1fr));
+        gap: 14px;
+      }
+      article p {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        max-height: 115px;
+        overflow: auto;
+      }
+      article img {
+        margin: 10px 0;
+      }
+      article button {
+        font-size: 13px;
+      }
+      #status {
+        font-weight: 600;
+        margin: 8px 0;
+      }
+      #mark {
+        color: #f4cb62;
+        font-size: 58px;
+      }
+      #preview p {
+        max-width: 330px;
+      }
+      #preview .row {
+        justify-content: center;
+      }
+      @media (max-width: 740px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        nav,
+        main {
+          padding: 15px;
+        }
+        nav {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <strong>THE BAY · CREATE AI</strong><a href="/">Poster Studio</a
+        ><a href="/kit">Khung tự do</a><a href="/pos/">Đơn hàng</a>
+      </nav>
+    </header>
+    <main>
+      <h1>Tạo ảnh AI</h1>
+      <p>
+        Soạn ý tưởng ngay bây giờ. Khi sẵn sàng, bấm <b>Request</b> để tạo ảnh.
+      </p>
+      <div class="layout">
+        <section>
+          <h2>Ý tưởng của bạn</h2>
+          <label for="prompt">Mô tả hình ảnh</label
+          ><textarea
+            id="prompt"
+            rows="6"
+            maxlength="1200"
+            placeholder="Ví dụ: Quán bar bên biển Mũi Né lúc hoàng hôn, ánh đèn vàng, hàng dừa hai bên, khoảng trống ở giữa cho lịch thi đấu…"
+          ></textarea>
+          <label for="style">Phong cách</label
+          ><select id="style">
+            <option value="">Theo mô tả</option>
+            <option
+              value="Night stadium, navy blue and gold, dramatic floodlights."
+            >
+              Thể thao · Sân vận động
+            </option>
+            <option
+              value="Cinematic photography, dramatic movie lighting, rich shadows."
+            >
+              Movie Nights · Điện ảnh
+            </option>
+            <option
+              value="Tropical Mui Ne beach bar, palm leaves, golden sunset."
+            >
+              Tropical · Mũi Né
+            </option>
+            <option value="Elegant gold fireworks over deep navy, festive.">
+              New Year · Năm mới
+            </option>
+          </select>
+          <label
+            ><input type="checkbox" id="background" checked /> Nền poster không
+            chữ, thoáng ở giữa</label
+          >
+          <div class="row">
+            <button id="request" disabled>Request</button
+            ><button id="save">Lưu ý tưởng</button>
+          </div>
+          <div id="saved" class="muted" role="status"></div>
+          <p class="muted">
+            Bản nháp tự lưu trên trình duyệt này. Khi bấm Request, mô tả được
+            gửi tới Cloudflare Workers AI. Toàn trang có 10 lượt/ngày theo giờ
+            Việt Nam. Mở lại trong 24 giờ để nhận ảnh nếu bạn đóng trang.
+          </p>
+        </section>
+        <section id="preview">
+          <div id="mark">✦</div>
+          <img id="image" alt="Ảnh AI vừa tạo" hidden />
+          <p id="status" role="status">Ảnh của bạn sẽ xuất hiện tại đây</p>
+          <div class="row" id="actions"></div>
+        </section>
+      </div>
+      <h2>Ý tưởng và ảnh đã lưu</h2>
+      <p class="muted">
+        Lịch sử riêng trên thiết bị này. Tải ảnh về để giữ bản sao.
+      </p>
+      <div id="history"></div>
+    </main>
+    <script src="create.js"></script>
+  </body>
+</html>

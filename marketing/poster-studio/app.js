@@ -598,6 +598,17 @@
       }
     });
   }
+  document
+    .querySelectorAll('a[href="/ai/"],a[href="/pos/"]')
+    .forEach((link) => {
+      link.addEventListener("click", async (e) => {
+        if (!db || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        const ok = await dbPut("draft", { mode, drafts, customAssets, tabs });
+        if (ok || confirm("Chưa lưu được bản nháp. Vẫn rời trang?"))
+          location.assign(link.href);
+      });
+    });
   function persist() {
     clearTimeout(saveTimer);
     $("save-status").textContent = "Đang lưu…";
@@ -2476,6 +2487,29 @@
       drafts.movie.films.every((f) => /^MOVIE TITLE/i.test(f.name) && !f.art)
     ) {
       drafts.movie = fillState("movie", R.MOVIE);
+    }
+    if (location.search === "?ai=apply") {
+      try {
+        const image = JSON.parse(sessionStorage.getItem("bay-apply"));
+        if (
+          image &&
+          Object.hasOwn(drafts, image.mode) &&
+          /^data:image\/(jpeg|png);base64,/.test(image.url)
+        ) {
+          mode = image.mode;
+          record();
+          S().background = image.url;
+          const ok = await dbPut("draft", { mode, drafts, customAssets, tabs });
+          if (ok) sessionStorage.removeItem("bay-apply");
+          notify(
+            ok
+              ? "Đã áp dụng nền AI. Bấm Hoàn tác để trở lại nền trước."
+              : "Chưa lưu được nền AI.",
+          );
+        }
+      } catch {
+        notify("Không mở được ảnh đã chọn.");
+      }
     }
     setView(location.search.includes("archive") ? "archive" : "editor");
     persist();
