@@ -1,3 +1,4 @@
+import { orderLocations, occupiedTables } from "../../menu/order-locations.mjs";
 export function readPos() {
   try {
     return JSON.parse(localStorage.getItem("bay-pos-v1"));
@@ -31,19 +32,22 @@ export function applySeatUpdates(pos, orders) {
       tableId: order.tableId,
       tableLabel: order.tableLabel,
       seats: order.seats,
+      positions: order.positions,
       guests: order.guests,
       qrAwaitingSeat: false,
     };
   });
   if (!moved.length) return { pos, moved };
   const tables = new Map(pos.tables.map((table) => [table.id, table]));
-  for (const order of moved) {
-    if (!tables.has(order.tableId))
-      tables.set(order.tableId, { id: order.tableId, name: order.tableLabel });
-  }
-  const occupied = new Set(
-    bills.filter((bill) => bill.status === "open").map((bill) => bill.tableId),
-  );
+  for (const order of moved)
+    for (const place of orderLocations(order)) {
+      if (!tables.has(place.tableId))
+        tables.set(place.tableId, {
+          id: place.tableId,
+          name: place.tableLabel,
+        });
+    }
+  const occupied = occupiedTables(bills);
   const next = {
     ...pos,
     orders: bills,

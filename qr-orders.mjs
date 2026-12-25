@@ -23,22 +23,69 @@ const counterId = "counter-pickup";
 const counterLabel = "Quầy · Chưa chọn bàn";
 
 function normalizeSeat(input) {
-  const table = tables.get(input?.table);
-  if (
-    !table ||
-    !integer(input.guests, 1, table.seats.length) ||
-    !Array.isArray(input.seats) ||
-    input.seats.length !== input.guests ||
-    new Set(input.seats).size !== input.guests ||
-    !input.seats.every((seat) => integer(seat, 1, table.seats.length))
-  )
+  if (!integer(input?.guests, 1, 9999)) return null;
+  const requested = input.positions ?? [
+    { table: input.table, seats: input.seats },
+  ];
+  if (!Array.isArray(requested) || !integer(requested.length, 1, tables.size))
     return null;
-  return {
-    tableId: table.id,
-    tableLabel: floorLabel(table),
-    seats: [...input.seats].sort((a, b) => a - b),
-    guests: input.guests,
-  };
+  const positions = [],
+    seen = new Set();
+  for (const place of requested) {
+    const table = tables.get(place?.table);
+    if (
+      !table ||
+      seen.has(table.id) ||
+      !Array.isArray(place.seats) ||
+      new Set(place.seats).size !== place.seats.length ||
+      !place.seats.every((seat) => integer(seat, 1, table.seats.length))
+    )
+      return null;
+    seen.add(table.id);
+    positions.push({
+      tableId: table.id,
+      tableLabel: floorLabel(table),
+      seats: [...place.seats].sort((a, b) => a - b),
+    });
+  }
+  return { ...positions[0], guests: input.guests, positions };
+}
+
+function placesMatch(next, previous) {
+  if (next.guests !== previous.guests) return false;
+  const a = next.positions || [next],
+    b = previous.positions || [previous];
+  return (
+    a.length === b.length &&
+    a.every(
+      (place, i) =>
+        place.tableId === b[i].tableId &&
+        place.seats.length === b[i].seats.length &&
+        place.seats.every((seat, k) => seat === b[i].seats[k]),
+    )
+  );
+}
+
+function replayPosition(input, previous) {
+  // Match stored orders even if the restaurant layout was edited after checkout.
+  const positions = input.positions ?? [
+    { table: input.table, seats: input.seats },
+  ];
+  if (
+    !Array.isArray(positions) ||
+    positions.some((place) => !Array.isArray(place?.seats))
+  )
+    return false;
+  return placesMatch(
+    {
+      guests: input.guests,
+      positions: positions.map((place) => ({
+        tableId: place.table,
+        seats: [...place.seats].sort((a, b) => a - b),
+      })),
+    },
+    previous,
+  );
 }
 
 export function normalizeQrOrder(input) {
@@ -50,7 +97,7 @@ export function normalizeQrOrder(input) {
     return null;
   const counter =
     input.table === counterId &&
-    input.guests === 0 &&
+    integer(input.guests, 0, 9999) &&
     Array.isArray(input.seats) &&
     !input.seats.length;
   const place = counter
@@ -58,7 +105,8 @@ export function normalizeQrOrder(input) {
         tableId: counterId,
         tableLabel: counterLabel,
         seats: [],
-        guests: 0,
+        guests: input.guests,
+        counterGuests: input.guests,
         awaitingSeat: true,
         startedAtCounter: true,
       }
@@ -82,19 +130,16 @@ export function normalizeQrOrder(input) {
 
 export function qrOrderMatches(input, previous) {
   if (previous.startedAtCounter)
-    previous = { ...previous, tableId: counterId, seats: [], guests: 0 };
-  if (
-    !Array.isArray(input?.seats) ||
-    !Array.isArray(input?.items) ||
-    input.table !== previous.tableId ||
-    input.guests !== previous.guests ||
-    input.seats.length !== previous.seats.length ||
-    input.items.length !== previous.items.length
-  )
-    return false;
-  const seats = [...input.seats].sort((a, b) => a - b);
+    previous = {
+      tableId: counterId,
+      seats: [],
+      guests: previous.counterGuests ?? 0,
+      items: previous.items,
+    };
   return (
-    seats.every((seat, i) => seat === previous.seats[i]) &&
+    Array.isArray(input?.items) &&
+    input.items.length === previous.items.length &&
+    replayPosition(input, previous) &&
     input.items.every(
       (item, i) =>
         item?.id === previous.items[i].productId &&
@@ -267,11 +312,7 @@ export class QrOrders {
     const code = receiptNumber(record.number);
     if (!previous.startedAtCounter) return json({}, 409);
     if (!previous.awaitingSeat) {
-      return previous.tableId === position.tableId &&
-        previous.guests === position.guests &&
-        previous.seats.every((seat, i) => seat === position.seats[i])
-        ? json({ code })
-        : json({}, 409);
+      return placesMatch(position, previous) ? json({ code }) : json({}, 409);
     }
     const updated = { ...previous, ...position, awaitingSeat: false };
     this.sql.exec(

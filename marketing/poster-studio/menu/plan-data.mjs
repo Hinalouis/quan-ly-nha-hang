@@ -1,3 +1,4 @@
+import { occupiedTables } from "./order-locations.mjs";
 export function planTables(plan) {
   return plan.zones.flatMap((zone) =>
     zone.tables.map((table) => ({ ...table, zone })),
@@ -26,16 +27,12 @@ export function floorLabel(table) {
     : table.zone.label;
 }
 
-export const PLAN_URL = "/menu/floor-plan.json?v=balcony1";
+export const PLAN_URL = "/menu/floor-plan.json?v=party1";
 
 export function syncPlanTables(state, plan) {
   const stations = planTables(plan);
   const previous = new Map(state.tables.map((table) => [table.id, table]));
-  const occupied = new Set(
-    state.orders
-      .filter((order) => order.status === "open")
-      .map((order) => order.tableId),
-  );
+  const occupied = occupiedTables(state.orders);
   const updated = stations.map((station) => {
     const old = previous.get(station.id);
     previous.delete(station.id);

@@ -1,3 +1,4 @@
+import { billAtTable } from "../../menu/order-locations.mjs";
 const DAY = 86400000;
 const VIETNAM_OFFSET = 7 * 3600000;
 const quantity = (bill) => bill.items.reduce((sum, item) => sum + item.qty, 0);
@@ -27,7 +28,7 @@ export function reportFor(state, prefs) {
       bill.status === "paid" &&
       inRange(bill.paidAt ?? bill.createdAt) &&
       (!prefs.method || bill.method === prefs.method) &&
-      (!prefs.table || bill.tableId === prefs.table),
+      (!prefs.table || billAtTable(bill, prefs.table)),
   );
   const purchases = state.stockEntries.filter((entry) =>
     inRange(entry.createdAt),

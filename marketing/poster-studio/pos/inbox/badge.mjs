@@ -1,4 +1,5 @@
-import { watchOrders } from "./live.mjs?v=balcony1";
+import { orderLocationText } from "../../menu/order-locations.mjs";
+import { watchOrders } from "./live.mjs?v=party1";
 
 const badge = document.getElementById("qr-pending");
 const alert = document.getElementById("qr-alert");
@@ -25,19 +26,14 @@ watchOrders(
           : "Đơn QR #" +
             latest.code +
             " · " +
-            (latest.tableLabel || "Bàn " + latest.tableId.slice(1));
+            orderLocationText(latest, (id) => "Bàn " + id.slice(1));
       alert.hidden = false;
     }
   },
   (moved) => {
     const last = moved.at(-1);
     movedNotice =
-      "Đơn QR #" +
-      last.code +
-      " đã chọn " +
-      last.tableLabel +
-      " · Ghế " +
-      last.seats.join(", ");
+      "Đơn QR #" + last.code + " đã chọn " + orderLocationText(last);
     message.textContent = movedNotice;
     alertLink.href = "/pos/?qr=" + encodeURIComponent(last.code) + "#ban-hang";
     alertLink.textContent = "Xem bàn trong POS";

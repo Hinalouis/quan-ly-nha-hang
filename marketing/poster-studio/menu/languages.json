@@ -206,7 +206,8 @@
     "counterOrder": "Counter order",
     "counterUnseated": "No seats selected yet",
     "counterChoose": "Choose seats for order",
-    "counterUpdated": "Your table and seats have been updated."
+    "counterUpdated": "Your table and seats have been updated.",
+    "planGroupHelp": "Add tables, seats or sofas for the whole group. You can choose places in different areas."
   },
   "vi": {
     "language": "Ngôn ngữ",
@@ -335,7 +336,8 @@
     "counterOrder": "Đơn tại quầy",
     "counterUnseated": "Chưa chọn bàn",
     "counterChoose": "Chọn bàn cho đơn",
-    "counterUpdated": "Đã cập nhật bàn và ghế."
+    "counterUpdated": "Đã cập nhật bàn và ghế.",
+    "planGroupHelp": "Chọn các bàn, ghế hoặc sofa nhóm bạn sử dụng. Bạn có thể chọn chỗ ở nhiều khu."
   },
   "ko": {
     "language": "언어",
@@ -464,7 +466,8 @@
     "counterOrder": "카운터 주문",
     "counterUnseated": "좌석 미선택",
     "counterChoose": "주문의 좌석 선택",
-    "counterUpdated": "테이블과 좌석을 업데이트했습니다."
+    "counterUpdated": "테이블과 좌석을 업데이트했습니다.",
+    "planGroupHelp": "일행이 이용할 테이블, 좌석 또는 소파를 여러 구역에서 선택할 수 있습니다."
   },
   "ja": {
     "language": "言語",
@@ -593,7 +596,8 @@
     "counterOrder": "カウンター注文",
     "counterUnseated": "座席未選択",
     "counterChoose": "注文の座席を選ぶ",
-    "counterUpdated": "テーブルと座席を更新しました。"
+    "counterUpdated": "テーブルと座席を更新しました。",
+    "planGroupHelp": "グループで利用するテーブル、席、ソファを選べます。複数のエリアも選択できます。"
   },
   "zh-CN": {
     "language": "语言",
@@ -722,7 +726,8 @@
     "counterOrder": "吧台订单",
     "counterUnseated": "尚未选座",
     "counterChoose": "为订单选座",
-    "counterUpdated": "已更新餐桌和座位。"
+    "counterUpdated": "已更新餐桌和座位。",
+    "planGroupHelp": "选择同行人员使用的餐桌、座位或沙发，可跨区域选择。"
   },
   "ru": {
     "language": "Язык",
@@ -851,7 +856,8 @@
     "counterOrder": "Заказ у стойки",
     "counterUnseated": "Места ещё не выбраны",
     "counterChoose": "Выбрать места для заказа",
-    "counterUpdated": "Стол и места обновлены."
+    "counterUpdated": "Стол и места обновлены.",
+    "planGroupHelp": "Выберите столы, места или диваны для всей группы. Можно выбрать несколько зон."
   },
   "fr": {
     "language": "Langue",
@@ -980,7 +986,8 @@
     "counterOrder": "Commande au comptoir",
     "counterUnseated": "Places à choisir",
     "counterChoose": "Choisir les places de la commande",
-    "counterUpdated": "La table et les places ont été mises à jour."
+    "counterUpdated": "La table et les places ont été mises à jour.",
+    "planGroupHelp": "Sélectionnez les tables, places ou canapés du groupe. Plusieurs zones sont possibles."
   },
   "de": {
     "language": "Sprache",
@@ -1109,7 +1116,8 @@
     "counterOrder": "Thekenbestellung",
     "counterUnseated": "Noch keine Plätze gewählt",
     "counterChoose": "Plätze zur Bestellung wählen",
-    "counterUpdated": "Tisch und Plätze wurden aktualisiert."
+    "counterUpdated": "Tisch und Plätze wurden aktualisiert.",
+    "planGroupHelp": "Wählen Sie die Tische, Sitze oder Sofas für Ihre Gruppe. Mehrere Bereiche sind möglich."
   },
   "es": {
     "language": "Idioma",
@@ -1238,6 +1246,7 @@
     "counterOrder": "Pedido en la barra",
     "counterUnseated": "Asientos sin elegir",
     "counterChoose": "Elegir asientos para el pedido",
-    "counterUpdated": "Se han actualizado la mesa y los asientos."
+    "counterUpdated": "Se han actualizado la mesa y los asientos.",
+    "planGroupHelp": "Elige las mesas, asientos o sofás de tu grupo. Puedes elegir varias zonas."
   }
 }

@@ -1,4 +1,8 @@
-import { readPos, isHandled, watchOrders } from "./live.mjs?v=balcony1";
+import {
+  orderLocations,
+  orderLocationText,
+} from "../../menu/order-locations.mjs";
+import { readPos, isHandled, watchOrders } from "./live.mjs?v=party1";
 
 const $ = (id) => document.getElementById(id);
 const total = new Intl.NumberFormat("vi-VN", {
@@ -24,19 +28,24 @@ function accept(ticket) {
   const pos = readPos();
   if (!pos || isHandled(ticket, pos)) return;
   const tableLabel = ticket.tableLabel || "Bàn " + ticket.tableId.slice(1);
-  if (!pos.tables.some((table) => table.id === ticket.tableId)) {
-    pos.tables.push({
-      id: ticket.tableId,
-      name: tableLabel,
-      status: "serving",
-    });
+  const locations = new Map(
+    orderLocations(ticket).map((place) => [
+      place.tableId,
+      place.tableLabel || tableLabel,
+    ]),
+  );
+  for (const [id, name] of locations) {
+    if (!pos.tables.some((table) => table.id === id))
+      pos.tables.push({ id, name, status: "serving" });
   }
   pos.tables = pos.tables.map((table) =>
-    table.id === ticket.tableId
+    locations.has(table.id)
       ? {
           ...table,
           name:
-            table.name === "Bàn " + table.id.slice(1) ? tableLabel : table.name,
+            table.name === "Bàn " + table.id.slice(1)
+              ? locations.get(table.id)
+              : table.name,
           status: "serving",
         }
       : table,
@@ -47,6 +56,7 @@ function accept(ticket) {
     qrCode: ticket.code,
     qrAwaitingSeat: Boolean(ticket.awaitingSeat),
     seats: ticket.seats,
+    positions: ticket.positions,
     guests: ticket.guests,
     tableId: ticket.tableId,
     tableLabel,
@@ -80,9 +90,7 @@ function ignore(ticket, orders) {
 }
 function render(orders) {
   const snapshot = orders
-    .map(
-      (order) => order.code + "@" + order.tableId + ":" + order.seats.join(","),
-    )
+    .map((order) => order.code + "@" + orderLocationText(order))
     .join(";");
   if (rendered === snapshot) return;
   rendered = snapshot;
@@ -95,19 +103,13 @@ function render(orders) {
   const pos = readPos();
   for (const ticket of orders) {
     const card = element("article", "", $("tickets"));
-    const table =
-      ticket.tableLabel ||
-      pos?.tables.find((table) => table.id === ticket.tableId)?.name ||
-      "Bàn " + ticket.tableId.slice(1);
-    element(
-      "h2",
-      "#" +
-        ticket.code +
-        " · " +
-        table +
-        (ticket.seats.length ? " · Ghế " + ticket.seats.join(", ") : ""),
-      card,
+    const location = orderLocationText(
+      ticket,
+      (id) =>
+        pos?.tables.find((table) => table.id === id)?.name ||
+        "Bàn " + id.slice(1),
     );
+    element("h2", "#" + ticket.code + " · " + location, card);
     element(
       "small",
       (ticket.guests ? ticket.guests + " khách · " : "") +

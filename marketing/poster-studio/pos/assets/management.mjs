@@ -1,11 +1,12 @@
-import { deletePaidBill } from "./bills.mjs";
+import { orderLocationText } from "../../menu/order-locations.mjs";
+import { deletePaidBill } from "./bills.mjs?v=party1";
 import {
   billTotal,
   rangeFor,
   reportFor,
   revisePaidBill,
   vnDay,
-} from "./report-data.mjs";
+} from "./report-data.mjs?v=party1";
 
 const money = new Intl.NumberFormat("vi-VN", {
   style: "currency",
@@ -679,12 +680,16 @@ export function managementViews({
       setView(view);
       setQuery("");
     };
+    const labelOf = (bill) =>
+      orderLocationText(
+        bill,
+        (id) =>
+          state.tables.find((table) => table.id === id)?.name || "Mang về",
+      ) || "Mang về";
     const orders = state.orders
       .filter((bill) => {
         if (bill.status !== "paid") return false;
-        const tableName =
-          state.tables.find((table) => table.id === bill.tableId)?.name ||
-          "Mang về";
+        const tableName = labelOf(bill);
         return (
           (!date || vnDay(bill.paidAt ?? bill.createdAt ?? 0) === date) &&
           matching(
@@ -739,12 +744,7 @@ export function managementViews({
                   "div",
                   null,
                   h("strong", null, bill.code),
-                  h(
-                    "small",
-                    null,
-                    state.tables.find((t) => t.id === bill.tableId)?.name ||
-                      "Mang về",
-                  ),
+                  h("small", null, labelOf(bill)),
                 ),
                 h(
                   "div",

@@ -1,13 +1,13 @@
 import {
   floorIllustration,
   floorPicker,
-} from "/menu/floor-picker.mjs?v=balcony1";
+} from "/menu/floor-picker.mjs?v=party1";
 import {
   PLAN_URL,
   planTables,
   syncPlanTables,
   vietnamesePlanText,
-} from "/menu/plan-data.mjs?v=balcony1";
+} from "/menu/plan-data.mjs?v=party1";
 
 let request, currentPlan;
 export function loadPlan() {

@@ -1,9 +1,6 @@
+import { occupiedTables, billAtTable } from "../../menu/order-locations.mjs";
 function withOrders(state, orders) {
-  const occupied = new Set(
-    orders
-      .filter((order) => order.status === "open")
-      .map((order) => order.tableId),
-  );
+  const occupied = occupiedTables(orders);
   return {
     ...state,
     orders,
@@ -120,7 +117,7 @@ export function tableBillCard(
   { jsx, jsxs },
   { table, bills, activeBill, onSelect, onCreate, summarize },
 ) {
-  const selected = activeBill?.tableId === table.id;
+  const selected = billAtTable(activeBill, table.id);
   return jsxs(
     "div",
     {

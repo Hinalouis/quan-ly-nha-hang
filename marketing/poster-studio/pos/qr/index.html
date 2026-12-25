@@ -1,5 +1,5 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mã QR tại bàn · The Bay</title>
-<link rel="stylesheet" href="/menu/menu.css?v=balcony1"><link rel="stylesheet" href="/menu/floor.css?v=balcony1"><style>
+<link rel="stylesheet" href="/menu/menu.css?v=party1"><link rel="stylesheet" href="/menu/floor.css?v=party1"><style>
 .qr-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:18px}.qr-toolbar h1{font-size:clamp(28px,5vw,48px)}
 .qr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}.qr-card{background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;break-inside:avoid}.qr-card h2{margin:0}.qr-card img{width:min(100%,170px);display:block;margin:6px auto}.qr-card a{color:#1b655e;margin:0 5px}.qr-card small{display:block}.qr-card p{margin:4px 0}
 .qr-floor{display:grid;grid-template-columns:minmax(200px,320px) minmax(0,1fr);gap:18px;background:#193e38;color:#fff8e5;border-radius:14px;padding:14px;margin-bottom:18px;align-items:center}
@@ -11,8 +11,8 @@
 <section class="qr-floor"><div id="map"></div><div><h2>Sơ đồ nhà hàng</h2><p>Chạm vào khu trên sơ đồ hoặc chọn khu để hiện đúng mã QR.</p><label for="qr-zone">Khu vực</label><br><select id="qr-zone"><option value="">Tất cả khu</option></select></div></section>
 <div id="cards" class="qr-grid"></div></main>
 <script type="module">
-import { planTables, floorLabel, PLAN_URL, vietnamesePlanText } from "/menu/plan-data.mjs?v=balcony1";
-import { floorIllustration } from "/menu/floor-picker.mjs?v=balcony1";
+import { planTables, floorLabel, PLAN_URL, vietnamesePlanText } from "/menu/plan-data.mjs?v=party1";
+import { floorIllustration } from "/menu/floor-picker.mjs?v=party1";
 const plan = await (await fetch(PLAN_URL)).json();
 const t = vietnamesePlanText(plan);
 const selector = document.getElementById("qr-zone");

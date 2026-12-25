@@ -1,4 +1,4 @@
-import { stationLabel } from "./plan-data.mjs?v=balcony1";
+import { stationLabel } from "./plan-data.mjs?v=party1";
 
 const ns = "http://www.w3.org/2000/svg";
 function html(tag, text = "", className = "") {
@@ -125,13 +125,11 @@ function drawZone(
   {
     t,
     active,
-    table,
-    seats,
+    selected = new Map(),
     zoom,
     selectZone,
     selectTable,
     selectSeat,
-    locked,
     tableOnly = false,
   },
 ) {
@@ -141,18 +139,29 @@ function drawZone(
   label(layer, x + width / 2, y + 18, zoneName(zone, t), "zone-name");
   for (const fixture of zone.fixtures) drawShape(layer, fixture);
   for (const station of zone.tables) {
-    const current = station.id === table?.id;
+    const current = selected.has(station.id);
     const shell = svg("g", {
       class: current ? "station is-active" : "station",
     });
     const tableName = stationName(station, t);
-    station.shapes.forEach((shape) => drawShape(shell, shape));
+    const tableShape = svg("g", { class: "floor-table-shape" });
+    station.shapes.forEach((shape) => drawShape(tableShape, shape));
+    if (zoom && !tableOnly && station.shapes.length) {
+      interactive(tableShape, tableName, current, () =>
+        selectTable(station.id),
+      );
+      tableShape.id = "map-table-" + station.id;
+    }
+    shell.append(tableShape);
     station.seats.forEach((item, i) => {
-      const [kind, sx, sy, w, h] = item;
+      const [, sx, sy, w, h] = item;
       const n = i + 1,
-        selected = current && seats.includes(n);
+        seatSelected =
+          station.kind === "sofa"
+            ? current
+            : selected.get(station.id)?.includes(n);
       const chair = svg("g", {
-        class: selected ? "seat-marker is-selected" : "seat-marker",
+        class: seatSelected ? "seat-marker is-selected" : "seat-marker",
       });
       if (zoom)
         chair.append(
@@ -166,18 +175,22 @@ function drawZone(
         );
       drawShape(chair, item);
       if (zoom) label(chair, sx + w / 2, sy + h / 2, String(n), "seat-number");
-      if (zoom && current && !tableOnly)
+      if (zoom && !tableOnly)
         interactive(
           chair,
-          t(kind === "sofa" && station.kind === "sofa" ? "sofa" : "seat") +
-            " " +
-            n,
-          selected,
-          () => selectSeat(n),
+          station.kind === "sofa"
+            ? tableName
+            : t("seat") + " " + n + " · " + tableName,
+          Boolean(seatSelected),
+          () =>
+            station.kind === "sofa"
+              ? selectTable(station.id)
+              : selectSeat(station.id, n),
         );
+      if (zoom) chair.id = "map-seat-" + station.id + "-" + n;
       shell.append(chair);
     });
-    if (zoom && !(current && !station.shapes.length)) {
+    if (zoom && (tableOnly || station.shapes.length)) {
       const [, tx, ty, tw, th] = station.shapes[0] || station.seats[0];
       const mode =
         station.kind === "counter"
@@ -187,8 +200,8 @@ function drawZone(
             : tableName;
       label(shell, tx + tw / 2, ty + th / 2, mode, "station-number");
     }
-    if (zoom && !current && !locked)
-      interactive(shell, tableName, false, () => selectTable(station.id));
+    if (zoom && tableOnly)
+      interactive(shell, tableName, current, () => selectTable(station.id));
     layer.append(shell);
   }
   if (!zoom && zone.tables.length && selectZone)
@@ -196,7 +209,10 @@ function drawZone(
   root.append(layer);
 }
 
-export function floorIllustration(plan, { t, activeZone, onZone } = {}) {
+export function floorIllustration(
+  plan,
+  { t, activeZone, selected = new Map(), onZone } = {},
+) {
   const map = svg("svg", {
     viewBox: (plan.viewBox || [0, 70, 840, 1325]).join(" "),
     class: "floor-map floor-overview",
@@ -225,8 +241,10 @@ export function floorIllustration(plan, { t, activeZone, onZone } = {}) {
   for (const zone of plan.zones)
     drawZone(map, zone, {
       t,
-      active: zone.id === activeZone,
-      seats: [],
+      active:
+        zone.id === activeZone ||
+        zone.tables.some((table) => selected.has(table.id)),
+      selected,
       selectZone: onZone,
     });
   return map;
@@ -234,199 +252,211 @@ export function floorIllustration(plan, { t, activeZone, onZone } = {}) {
 
 export function floorPicker(
   dialog,
-  {
-    plan,
-    tables,
-    t,
-    guest,
-    lockedId,
-    initialZone,
-    tableOnly = false,
-    onChoose,
-  },
+  { plan, tables, t, guest, initialZone, tableOnly = false, onChoose },
 ) {
-  const getTable = (id) => tables.find((table) => table.id === id);
-  let table = getTable(lockedId || guest.table);
-  let zone = table?.zone;
-  if (!lockedId && initialZone) {
-    zone = plan.zones.find((candidate) => candidate.id === initialZone) || zone;
-    if (table?.zone.id !== zone?.id)
-      table =
-        zone?.tables.length === 1 ? getTable(zone.tables[0].id) : undefined;
-  }
-  let guests = table
-    ? Math.min(Math.max(1, guest.guests), table.seats.length)
-    : 1;
-  let seats =
-    table && table.id === guest.table
-      ? guest.seats.filter((n) => table.seats[n - 1]).slice(0, guests)
-      : [];
-  let stage = zone ? "detail" : "overview";
+  const byId = new Map(tables.map((table) => [table.id, table]));
+  const selected = new Map(
+    tableOnly
+      ? guest.table
+        ? [[guest.table, []]]
+        : []
+      : (guest.positions ?? [])
+          .filter((place) => byId.has(place.table))
+          .map((place) => [place.table, [...place.seats]]),
+  );
+  let guests = String(guest.guests || 1);
+  let zone =
+    plan.zones.find((value) => value.id === initialZone) ??
+    byId.get(selected.keys().next().value)?.zone;
+  const validParty = () =>
+    Number.isInteger(+guests) && +guests >= 1 && +guests <= 9999;
+  const canChoose = () => selected.size > 0 && (tableOnly || validParty());
+
   function selectZone(id) {
-    zone = plan.zones.find((item) => item.id === id && item.tables.length);
-    table = undefined;
-    guests = 1;
-    seats = [];
-    stage = "detail";
-    if (zone?.tables.length === 1) table = getTable(zone.tables[0].id);
-    render("floor-title");
+    zone = plan.zones.find((value) => value.id === id);
+    render("floor-zone-title");
   }
   function selectTable(id) {
-    if (table?.id === id) return;
-    table = getTable(id);
-    guests = 1;
-    seats = [];
-    render("floor-people");
+    if (tableOnly) {
+      selected.clear();
+      selected.set(id, []);
+    } else if (selected.has(id)) selected.delete(id);
+    else selected.set(id, []);
+    render("map-table-" + id, "pick-station-" + id);
   }
-  function selectSeat(number) {
-    if (seats.includes(number)) seats = seats.filter((n) => n !== number);
-    else if (guests === 1) seats = [number];
-    else if (seats.length < guests) seats.push(number);
-    render("floor-list-" + number);
+  function selectSeat(id, number) {
+    const seats = selected.get(id) ?? [];
+    selected.set(
+      id,
+      seats.includes(number)
+        ? seats.filter((n) => n !== number)
+        : [...seats, number],
+    );
+    render("map-seat-" + id + "-" + number, "pick-seat-" + id + "-" + number);
   }
-  function render(focus) {
+  function pressedButton(text, id, action, on) {
+    const item = button(text, action, "floor-choice");
+    item.id = id;
+    item.setAttribute("aria-pressed", String(on));
+    return item;
+  }
+
+  function render(focus, fallback) {
     const scroll = dialog.scrollTop;
-    const isDetail = stage === "detail" && !!zone;
-    const heading = html("header", "", "dialog-head");
-    const title = html("h2", isDetail ? zoneName(zone, t) : t("planTitle"));
+    const header = html("header", "", "dialog-head");
+    const title = html("h2", t("planTitle"));
     title.id = "floor-title";
     title.tabIndex = -1;
-    heading.append(
+    header.append(
       title,
       button("×", () => dialog.close(), "close"),
     );
-    heading.lastChild.setAttribute("aria-label", t("close"));
+    header.lastChild.setAttribute("aria-label", t("close"));
     const main = html("div", "", "floor-content");
-    if (isDetail && !lockedId)
-      main.append(
-        button(
-          t("planOverview"),
-          () => {
-            stage = "overview";
-            render("floor-title");
-          },
-          "floor-back",
-        ),
-      );
-    main.append(
-      html(
-        "p",
-        isDetail
-          ? t(table && !tableOnly ? "planPickSeat" : "planPickTable")
-          : t("planPickZone"),
-        "floor-help",
-      ),
-    );
-    const map = isDetail
-      ? svg("svg", {
-          viewBox: zone.box.join(" "),
-          class: "floor-map floor-detail",
-          "aria-label": title.textContent,
-        })
-      : floorIllustration(plan, {
-          t,
-          activeZone: zone?.id,
-          onZone: selectZone,
-        });
-    if (isDetail)
-      drawZone(map, zone, {
-        t,
-        active: true,
-        table,
-        seats,
-        zoom: true,
-        selectZone,
-        selectTable,
-        selectSeat,
-        locked: !!lockedId,
-        tableOnly,
-      });
-    main.append(map);
-    if (!isDetail) {
-      const alternatives = html("div", "", "floor-options");
-      for (const area of plan.zones.filter(
-        (candidate) => candidate.tables.length,
-      ))
-        alternatives.append(
-          button(zoneName(area, t), () => selectZone(area.id), "floor-choice"),
-        );
-      main.append(alternatives);
-    } else if (!lockedId && zone.tables.length > 1) {
-      const alternatives = html("div", "", "floor-options");
-      for (const candidate of zone.tables) {
-        const choice = button(
-          stationName(candidate, t),
-          () => selectTable(candidate.id),
-          "floor-choice",
-        );
-        choice.setAttribute("aria-pressed", String(candidate.id === table?.id));
-        alternatives.append(choice);
-      }
-      main.append(alternatives);
-    }
-    if (isDetail && table && !tableOnly) {
-      const controls = html("div", "", "floor-options floor-seat-list");
-      const select = html("select");
-      select.id = "floor-people";
-      for (let i = 1; i <= table.seats.length; i++) {
-        const option = html("option", String(i));
-        option.value = String(i);
-        select.append(option);
-      }
-      select.value = String(guests);
-      select.addEventListener("change", () => {
-        guests = Number(select.value);
-        seats = seats.slice(0, guests);
-        render("floor-people");
-      });
-      const people = html("label", t("people"), "floor-people");
-      people.append(select);
-      main.append(
-        people,
-        html(
-          "p",
-          t("seatChoose") + " · " + seats.length + "/" + guests,
-          "floor-help",
-        ),
-      );
-      for (const [i, item] of table.seats.entries()) {
-        const n = i + 1;
-        const choice = button(
-          t(item[0] === "sofa" && table.kind === "sofa" ? "sofa" : "seat") +
-            " " +
-            n,
-          () => selectSeat(n),
-          "floor-choice",
-        );
-        choice.id = "floor-list-" + n;
-        choice.setAttribute("aria-pressed", String(seats.includes(n)));
-        controls.append(choice);
-      }
-      main.append(controls);
-    }
-    const footer = html("footer", "", "floor-confirm");
-    footer.append(html("strong", locationLabel(table, t)));
     const confirm = button(
       t(tableOnly ? "planSelectLocation" : "planSave"),
       () => {
-        if (!table || (!tableOnly && seats.length !== guests)) return;
-        onChoose({
-          table: table.id,
-          guests,
+        if (!canChoose()) return;
+        const positions = [...selected.entries()].map(([table, seats]) => ({
+          table,
           seats: [...seats].sort((a, b) => a - b),
+        }));
+        onChoose({
+          table: positions[0].table,
+          guests: Number(guests),
+          seats: positions[0].seats,
+          positions,
         });
         dialog.close();
       },
       "primary",
     );
-    confirm.disabled =
-      !isDetail || !table || (!tableOnly && seats.length !== guests);
+    confirm.disabled = !canChoose();
+
+    if (!tableOnly) {
+      const people = html("label", t("people"), "floor-people floor-party");
+      const number = html("input");
+      Object.assign(number, {
+        id: "floor-people",
+        type: "number",
+        inputMode: "numeric",
+        min: "1",
+        max: "9999",
+        step: "1",
+        value: guests,
+      });
+      number.addEventListener("input", () => {
+        guests = number.value;
+        confirm.disabled = !canChoose();
+      });
+      people.append(number);
+      main.append(people, html("p", t("planGroupHelp"), "floor-help"));
+    }
+
+    const mapTitle = html(
+      "h3",
+      zone ? zoneName(zone, t) : t("planPickZone"),
+      "floor-zone-title",
+    );
+    mapTitle.id = "floor-zone-title";
+    mapTitle.tabIndex = -1;
+    if (zone) {
+      main.append(
+        button(
+          t("planOverview"),
+          () => {
+            zone = undefined;
+            render("floor-zone-title");
+          },
+          "floor-back",
+        ),
+        mapTitle,
+      );
+      const map = svg("svg", {
+        viewBox: zone.box.join(" "),
+        class: "floor-map floor-detail",
+        "aria-label": mapTitle.textContent,
+      });
+      drawZone(map, zone, {
+        t,
+        active: true,
+        selected,
+        zoom: true,
+        selectTable,
+        selectSeat,
+        tableOnly,
+      });
+      main.append(map);
+      const controls = html("div", "", "floor-stations");
+      for (const station of zone.tables) {
+        const row = html("div", "", "floor-station-controls");
+        row.append(
+          pressedButton(
+            stationName(station, t),
+            "pick-station-" + station.id,
+            () => selectTable(station.id),
+            selected.has(station.id),
+          ),
+        );
+        if (!tableOnly && station.kind !== "sofa") {
+          for (let i = 1; i <= station.seats.length; i++)
+            row.append(
+              pressedButton(
+                t("seat") + " " + i,
+                "pick-seat-" + station.id + "-" + i,
+                () => selectSeat(station.id, i),
+                Boolean(selected.get(station.id)?.includes(i)),
+              ),
+            );
+        }
+        controls.append(row);
+      }
+      main.append(controls);
+    } else {
+      main.append(
+        mapTitle,
+        floorIllustration(plan, { t, selected, onZone: selectZone }),
+      );
+      const controls = html("div", "", "floor-options");
+      for (const area of plan.zones.filter(
+        (candidate) => candidate.tables.length,
+      )) {
+        controls.append(
+          button(zoneName(area, t), () => selectZone(area.id), "floor-choice"),
+        );
+      }
+      main.append(controls);
+    }
+
+    const footer = html("footer", "", "floor-confirm");
+    if (selected.size) {
+      const recap = html("div", "", "floor-selected-list");
+      for (const [id, seats] of selected) {
+        const location =
+          locationLabel(byId.get(id), t) +
+          (seats.length ? " · " + t("seats") + " " + seats.join(", ") : "");
+        if (tableOnly) recap.append(html("strong", location));
+        else
+          recap.append(
+            button(
+              location + " ×",
+              () => {
+                selected.delete(id);
+                render("floor-zone-title");
+              },
+              "floor-selection",
+            ),
+          );
+      }
+      footer.append(recap);
+    } else footer.append(html("strong", t("tableChoose")));
     footer.append(confirm);
-    dialog.replaceChildren(heading, main, footer);
-    dialog.scrollTop = focus === "floor-title" ? 0 : scroll;
-    dialog
-      .querySelector(focus ? "#" + focus : "#floor-title")
-      ?.focus({ preventScroll: true });
+    dialog.replaceChildren(header, main, footer);
+    dialog.scrollTop = focus === "floor-zone-title" ? 0 : scroll;
+    const target =
+      dialog.querySelector("#" + (focus || "floor-title")) ??
+      (fallback && dialog.querySelector("#" + fallback));
+    target?.focus({ preventScroll: true });
   }
   render();
   if (!dialog.open) dialog.showModal();
