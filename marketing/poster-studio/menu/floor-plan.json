@@ -1,0 +1,123 @@
+{
+  "zones": [
+    {
+      "id": "billiards",
+      "label": "Khu bida",
+      "box": [22, 79, 336, 177],
+      "fixtures": [["pool", 63, 118, 258, 126]],
+      "tables": [
+      ]
+    },
+    {
+      "id": "darts",
+      "label": "Khu phi tiêu",
+      "box": [22, 260, 336, 104],
+      "fixtures": [["darts", 111, 285, 162, 67]],
+      "tables": [
+      ]
+    },
+    {
+      "id": "four",
+      "label": "Bàn 4 ghế",
+      "box": [22, 373, 336, 146],
+      "fixtures": [],
+      "tables": [
+        {"id": "four-1", "kind": "table", "number": 0, "shapes": [["wood", 162, 431, 60, 42]], "seats": [["chair", 175, 393, 34, 27], ["chair", 230, 439, 34, 27], ["chair", 175, 482, 34, 27], ["chair", 121, 439, 34, 27]]}
+      ]
+    },
+    {
+      "id": "cinema",
+      "label": "Khu phim · Screen",
+      "box": [482, 79, 336, 236],
+      "fixtures": [["screen", 516, 111, 264, 11]],
+      "tables": [
+        {"id": "film-1", "kind": "sofa", "number": 1, "shapes": [], "seats": [["sofa", 510, 150, 69, 44]]},
+        {"id": "film-2", "kind": "sofa", "number": 2, "shapes": [], "seats": [["sofa", 614, 150, 69, 44]]},
+        {"id": "film-3", "kind": "sofa", "number": 3, "shapes": [], "seats": [["sofa", 718, 150, 69, 44]]},
+        {"id": "film-4", "kind": "sofa", "number": 4, "shapes": [], "seats": [["sofa", 510, 240, 69, 44]]},
+        {"id": "film-5", "kind": "sofa", "number": 5, "shapes": [], "seats": [["sofa", 614, 240, 69, 44]]},
+        {"id": "film-6", "kind": "sofa", "number": 6, "shapes": [], "seats": [["sofa", 718, 240, 69, 44]]}
+      ]
+    },
+    {
+      "id": "facing",
+      "label": "Sofa đối diện",
+      "box": [482, 320, 336, 199],
+      "fixtures": [],
+      "tables": [
+        {"id": "facing-1", "kind": "table", "number": 0, "shapes": [["wood", 557, 405, 183, 42]], "seats": [["sofa", 539, 354, 68, 37], ["sofa", 613, 354, 68, 37], ["sofa", 687, 354, 68, 37], ["sofa", 539, 460, 68, 37], ["sofa", 613, 460, 68, 37], ["sofa", 687, 460, 68, 37]]}
+      ]
+    },
+    {
+      "id": "screen1",
+      "label": "Nhà chính · Screen 1",
+      "box": [22, 531, 336, 228],
+      "fixtures": [["screen", 50, 566, 284, 11]],
+      "tables": [
+        {"id": "main1-1", "kind": "table", "number": 1, "shapes": [["wood", 60, 615, 40, 40]], "seats": [["chair", 28, 623, 34, 27], ["chair", 99, 623, 34, 27], ["sofa", 45, 681, 70, 44]]},
+        {"id": "main1-2", "kind": "table", "number": 2, "shapes": [["wood", 172, 615, 40, 40]], "seats": [["chair", 140, 623, 34, 27], ["chair", 211, 623, 34, 27], ["sofa", 157, 681, 70, 44]]},
+        {"id": "main1-3", "kind": "table", "number": 3, "shapes": [["wood", 284, 615, 40, 40]], "seats": [["chair", 252, 623, 34, 27], ["chair", 323, 623, 34, 27], ["sofa", 269, 681, 70, 44]]}
+      ]
+    },
+    {
+      "id": "screen2",
+      "label": "Nhà chính · Screen 2",
+      "box": [482, 531, 336, 228],
+      "fixtures": [["screen", 578, 566, 140, 11]],
+      "tables": [
+        {"id": "main2-l", "kind": "sofaL", "number": 0, "shapes": [["wood", 514, 620, 68, 47], ["wood", 583, 620, 68, 47], ["wood", 652, 620, 68, 47]], "seats": [["sofa", 498, 692, 81, 33], ["sofa", 581, 692, 80, 33], ["sofa", 663, 692, 74, 33], ["sofa", 739, 692, 51, 33], ["sofa", 754, 648, 36, 41], ["sofa", 754, 602, 36, 43]]}
+      ]
+    },
+    {
+      "id": "step1",
+      "label": "Bậc 1 · Sofa",
+      "box": [22, 775, 336, 131],
+      "fixtures": [],
+      "tables": [
+        {"id": "step1-1", "kind": "table", "number": 0, "shapes": [["wood", 48, 811, 288, 28]], "seats": [["sofa", 45, 856, 70, 42], ["sofa", 157, 856, 70, 42], ["sofa", 269, 856, 70, 42]]}
+      ]
+    },
+    {
+      "id": "lounge",
+      "label": "Hàng 3 · Lounge",
+      "box": [22, 923, 336, 164],
+      "fixtures": [],
+      "tables": [
+        {"id": "lounge-1", "kind": "table", "number": 1, "shapes": [["round", 59, 1007, 42, 42]], "seats": [["sofa", 31, 957, 98, 36], ["chair", 63, 1057, 34, 27]]},
+        {"id": "lounge-2", "kind": "table", "number": 2, "shapes": [["round", 171, 1007, 42, 42]], "seats": [["sofa", 143, 957, 98, 36], ["chair", 175, 1057, 34, 27]]},
+        {"id": "lounge-3", "kind": "table", "number": 3, "shapes": [["round", 283, 1007, 42, 42]], "seats": [["sofa", 255, 957, 98, 36], ["chair", 287, 1057, 34, 27]]}
+      ]
+    },
+    {
+      "id": "round2",
+      "label": "Bàn tròn · Hàng 2",
+      "box": [22, 1093, 336, 105],
+      "fixtures": [],
+      "tables": [
+        {"id": "t4", "kind": "table", "number": 4, "shapes": [["round", 60, 1136, 40, 40]], "seats": [["chair", 29, 1143, 24, 26], ["chair", 107, 1143, 24, 26]]},
+        {"id": "t5", "kind": "table", "number": 5, "shapes": [["round", 172, 1136, 40, 40]], "seats": [["chair", 141, 1143, 24, 26], ["chair", 219, 1143, 24, 26]]},
+        {"id": "t6", "kind": "table", "number": 6, "shapes": [["round", 284, 1136, 40, 40]], "seats": [["chair", 253, 1143, 24, 26], ["chair", 331, 1143, 24, 26]]}
+      ]
+    },
+    {
+      "id": "round1",
+      "label": "Bàn tròn · Hàng 1",
+      "box": [22, 1204, 336, 133],
+      "fixtures": [],
+      "tables": [
+        {"id": "t1", "kind": "table", "number": 1, "shapes": [["round", 60, 1255, 40, 40]], "seats": [["chair", 29, 1262, 24, 26], ["chair", 107, 1262, 24, 26]]},
+        {"id": "t2", "kind": "table", "number": 2, "shapes": [["round", 172, 1255, 40, 40]], "seats": [["chair", 141, 1262, 24, 26], ["chair", 219, 1262, 24, 26]]},
+        {"id": "t3", "kind": "table", "number": 3, "shapes": [["round", 284, 1255, 40, 40]], "seats": [["chair", 253, 1262, 24, 26], ["chair", 331, 1262, 24, 26]]}
+      ]
+    },
+    {
+      "id": "bar",
+      "label": "Khu quầy bar",
+      "box": [482, 923, 336, 414],
+      "fixtures": [],
+      "tables": [
+        {"id": "bar-1", "kind": "counter", "number": 0, "shapes": [["wood", 625, 969, 163, 331]], "seats": [["chair", 570, 991, 34, 27], ["chair", 570, 1057, 34, 27], ["chair", 570, 1123, 34, 27], ["chair", 570, 1189, 34, 27], ["chair", 570, 1255, 34, 27]]}
+      ]
+    }
+  ]
+}

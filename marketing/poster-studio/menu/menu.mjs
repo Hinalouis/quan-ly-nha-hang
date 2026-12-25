@@ -1,3 +1,5 @@
+import { planTables } from "./plan-data.mjs?v=seats1";
+import { floorPicker, locationLabel } from "./floor-picker.mjs?v=seats1";
 const languages = {
   vi: "Tiếng Việt",
   en: "English",
@@ -36,9 +38,8 @@ const write = (key, value) => {
 };
 const params = new URLSearchParams(location.search);
 const cartKey = "bay-guest-cart:" + (params.get("table") || "general");
-const scan = /^t[1-6]$/.test(params.get("table") || "")
-  ? params.get("table")
-  : "";
+const scan = params.get("table") || "";
+let plan, tables, lockedId;
 const cart = new Map(read(cartKey) || []);
 const guest = read(cartKey + ":guest") || {
   table: scan || "",
@@ -64,6 +65,7 @@ const t = (key) => dictionary[language]?.[key] ?? dictionary.en[key] ?? key;
 let money;
 const format = (amount) => money.format(amount);
 const dialog = $("checkout");
+const floorDialog = $("floor-dialog");
 dialog.addEventListener("cancel", (event) => {
   if (busy) event.preventDefault();
 });
@@ -100,8 +102,33 @@ const total = () =>
   );
 const count = () => [...cart.values()].reduce((sum, qty) => sum + qty, 0);
 function tableLabel(id) {
-  const table = catalog.tables.find((row) => row.id === id);
-  return table ? t("table") + " " + table.number : t("tableChoose");
+  return locationLabel(
+    tables.find((table) => table.id === id),
+    t,
+  );
+}
+function updatePlace() {
+  const title = guest.table ? tableLabel(guest.table) : t("planTitle");
+  $("position-control").textContent =
+    title +
+    (guest.seats.length
+      ? " · " + t("seats") + " " + guest.seats.join(", ")
+      : "");
+}
+function openFloor() {
+  floorPicker(floorDialog, {
+    plan,
+    tables,
+    t,
+    guest,
+    lockedId,
+    onChoose: (position) => {
+      Object.assign(guest, position);
+      recordGuest();
+      updatePlace();
+      if (dialog.open) showCart();
+    },
+  });
 }
 function choice(value, label, selected, onClick) {
   const control = button(label, onClick, selected ? "is-selected" : "");
@@ -229,6 +256,9 @@ function render() {
   scopes.id = "scopes";
   const controls = node("div", "", "menu-tools");
   controls.append(search, scopes, filters);
+  const position = button("", openFloor, "position-control");
+  position.id = "position-control";
+  position.setAttribute("aria-haspopup", "dialog");
   const list = node("div");
   list.id = "list";
   const footer = node("footer", "", "cart-bar");
@@ -251,7 +281,8 @@ function render() {
   );
   review.id = "review";
   footer.append(review);
-  app.replaceChildren(controls, list, footer);
+  app.replaceChildren(position, controls, list, footer);
+  updatePlace();
   renderFilters();
   renderList();
 }
@@ -350,63 +381,22 @@ function showCart() {
   }
   const location = node("section", "", "location");
   location.append(
-    node("h3", scan ? tableLabel(guest.table) : t("tableChoose")),
-    node("p", t("layout"), "hint"),
+    node("h3", tableLabel(guest.table)),
+    guest.seats.length
+      ? node(
+          "p",
+          t("people") +
+            " " +
+            guest.guests +
+            " · " +
+            t("seats") +
+            " " +
+            guest.seats.join(", "),
+          "hint",
+        )
+      : node("p", t("selectError"), "hint"),
+    button(t("planTitle"), openFloor, "floor-choice"),
   );
-  if (!scan) {
-    const floor = node("div", "", "floor");
-    floor.append(
-      ...catalog.tables.map((table) =>
-        choice(table.id, tableLabel(table.id), guest.table === table.id, () => {
-          guest.table = table.id;
-          guest.seats = [];
-          guest.guests = 1;
-          recordGuest();
-          showCart();
-        }),
-      ),
-    );
-    location.append(floor);
-  }
-  const table = catalog.tables.find((table) => table.id === guest.table);
-  if (table) {
-    const label = node("label", t("people"));
-    const select = node("select");
-    for (let i = 1; i <= table.seats; i++) {
-      const op = node("option", String(i));
-      op.value = i;
-      select.append(op);
-    }
-    select.value = guest.guests;
-    select.onchange = () => {
-      guest.guests = Number(select.value);
-      guest.seats = guest.seats.slice(0, guest.guests);
-      recordGuest();
-      showCart();
-    };
-    label.append(select);
-    const seats = node("div", "", "seats");
-    for (let i = 1; i <= table.seats; i++)
-      seats.append(
-        choice(String(i), t("seat") + " " + i, guest.seats.includes(i), () => {
-          if (guest.seats.includes(i))
-            guest.seats = guest.seats.filter((seat) => seat !== i);
-          else if (guest.seats.length < guest.guests) guest.seats.push(i);
-          else guest.seats = [...guest.seats.slice(1), i];
-          recordGuest();
-          showCart();
-        }),
-      );
-    seats.append(node("span", tableLabel(table.id), "seat-table"));
-    location.append(
-      label,
-      node(
-        "h3",
-        t("seatChoose") + " · " + guest.seats.length + "/" + guest.guests,
-      ),
-      seats,
-    );
-  }
   const message = node("p", "", "hint");
   message.setAttribute("role", "status");
   const submit = button(
@@ -428,6 +418,7 @@ async function submitOrder(submit, message) {
   if (busy) return;
   if (!guest.table || guest.seats.length !== guest.guests) {
     message.textContent = t("selectError");
+    openFloor();
     return;
   }
   const payload = {
@@ -489,17 +480,31 @@ async function init() {
   $("language").value = language;
   const responses = await Promise.all([
     fetch("/menu/catalog.json?v=20261224-menu2"),
-    fetch("/menu/languages.json?v=20261224-menu2"),
+    fetch("/menu/languages.json?v=seats1"),
+    fetch("/menu/floor-plan.json?v=seats1"),
   ]);
   if (responses.some((response) => !response.ok)) throw Error();
-  [catalog, dictionary] = await Promise.all(
+  [catalog, dictionary, plan] = await Promise.all(
     responses.map((response) => response.json()),
   );
   categoriesById = new Map(
     catalog.categories.map((category) => [category.id, category]),
   );
-  if (!catalog.tables.some((table) => table.id === guest.table))
-    guest.table = "";
+  tables = planTables(plan);
+  lockedId = tables.some((table) => table.id === scan) ? scan : "";
+  const oldTable = guest.table;
+  const table = tables.find((table) => table.id === (lockedId || oldTable));
+  guest.table = table?.id || "";
+  guest.guests = table
+    ? Math.max(1, Math.min(Number(guest.guests) || 1, table.seats.length))
+    : 1;
+  guest.seats =
+    table && Array.isArray(guest.seats) && oldTable === table.id
+      ? [...new Set(guest.seats)]
+          .filter((n) => Number.isInteger(n) && table.seats[n - 1])
+          .slice(0, guest.guests)
+      : [];
+  recordGuest();
   for (const id of cart.keys())
     if (!catalog.products.some((product) => product.id === id)) cart.delete(id);
   $("language").onchange = () => {

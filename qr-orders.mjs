@@ -1,10 +1,15 @@
+import floorPlan from "./marketing/poster-studio/menu/floor-plan.json" with { type: "json" };
+import {
+  planTables,
+  floorLabel,
+} from "./marketing/poster-studio/menu/plan-data.mjs";
 import { QrPush } from "./qr-push.mjs";
 import catalog from "./marketing/poster-studio/menu/catalog.json" with { type: "json" };
 
 const products = new Map(
   catalog.products.map((product) => [product.id, product]),
 );
-const tables = new Map(catalog.tables.map((table) => [table.id, table]));
+const tables = new Map(planTables(floorPlan).map((table) => [table.id, table]));
 const json = (data, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 const uuid = (value) =>
@@ -19,11 +24,11 @@ export function normalizeQrOrder(input) {
   if (
     !table ||
     !uuid(input.key) ||
-    !integer(input.guests, 1, table.seats) ||
+    !integer(input.guests, 1, table.seats.length) ||
     !Array.isArray(input.seats) ||
     input.seats.length !== input.guests ||
     new Set(input.seats).size !== input.guests ||
-    !input.seats.every((seat) => integer(seat, 1, table.seats)) ||
+    !input.seats.every((seat) => integer(seat, 1, table.seats.length)) ||
     !Array.isArray(input.items) ||
     !integer(input.items.length, 1, 30)
   )
@@ -43,10 +48,32 @@ export function normalizeQrOrder(input) {
   }
   return {
     tableId: table.id,
+    tableLabel: floorLabel(table),
     seats: [...input.seats].sort((a, b) => a - b),
     guests: input.guests,
     items,
   };
+}
+
+export function qrOrderMatches(input, previous) {
+  if (
+    !Array.isArray(input?.seats) ||
+    !Array.isArray(input?.items) ||
+    input.table !== previous.tableId ||
+    input.guests !== previous.guests ||
+    input.seats.length !== previous.seats.length ||
+    input.items.length !== previous.items.length
+  )
+    return false;
+  const seats = [...input.seats].sort((a, b) => a - b);
+  return (
+    seats.every((seat, i) => seat === previous.seats[i]) &&
+    input.items.every(
+      (item, i) =>
+        item?.id === previous.items[i].productId &&
+        item?.qty === previous.items[i].qty,
+    )
+  );
 }
 
 export async function qrApi(request, env) {
@@ -147,16 +174,17 @@ export class QrOrders {
         ? json({ ok: true })
         : json({}, 400);
     if (path === "/api/qr/order") {
-      const order = normalizeQrOrder(input);
-      if (!order) return json({}, 400);
-      const payload = JSON.stringify(order);
+      if (!uuid(input?.key)) return json({}, 400);
       const previous = this.sql
         .exec("SELECT number,data FROM tickets WHERE key=?", input.key)
         .toArray()[0];
       if (previous)
-        return previous.data === payload
+        return qrOrderMatches(input, JSON.parse(previous.data))
           ? json({ code: receiptNumber(previous.number) })
           : json({}, 409);
+      const order = normalizeQrOrder(input);
+      if (!order) return json({}, 400);
+      const payload = JSON.stringify(order);
       const now = Date.now();
       const source = request.headers.get("CF-Connecting-IP") || "local";
       if (

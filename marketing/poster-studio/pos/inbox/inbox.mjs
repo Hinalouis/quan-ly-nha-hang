@@ -23,15 +23,23 @@ function element(tag, text, parent) {
 function accept(ticket) {
   const pos = readPos();
   if (!pos || isHandled(ticket, pos)) return;
+  const tableLabel = ticket.tableLabel || "Bàn " + ticket.tableId.slice(1);
   if (!pos.tables.some((table) => table.id === ticket.tableId)) {
     pos.tables.push({
       id: ticket.tableId,
-      name: "Bàn " + ticket.tableId.slice(1),
+      name: tableLabel,
       status: "serving",
     });
   }
   pos.tables = pos.tables.map((table) =>
-    table.id === ticket.tableId ? { ...table, status: "serving" } : table,
+    table.id === ticket.tableId
+      ? {
+          ...table,
+          name:
+            table.name === "Bàn " + table.id.slice(1) ? tableLabel : table.name,
+          status: "serving",
+        }
+      : table,
   );
   pos.orders.push({
     id: "qr-" + ticket.code,
@@ -40,6 +48,7 @@ function accept(ticket) {
     seats: ticket.seats,
     guests: ticket.guests,
     tableId: ticket.tableId,
+    tableLabel,
     items: ticket.items,
     discount: 0,
     method: null,
@@ -80,6 +89,7 @@ function render(orders) {
   for (const ticket of orders) {
     const card = element("article", "", $("tickets"));
     const table =
+      ticket.tableLabel ||
       pos?.tables.find((table) => table.id === ticket.tableId)?.name ||
       "Bàn " + ticket.tableId.slice(1);
     element(

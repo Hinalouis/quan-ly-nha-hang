@@ -17,7 +17,10 @@ watchOrders((orders) => {
     message.textContent =
       newlySeen.length > 1
         ? newlySeen.length + " đơn QR đang chờ"
-        : "Đơn QR #" + latest.code + " · Bàn " + latest.tableId.slice(1);
+        : "Đơn QR #" +
+          latest.code +
+          " · " +
+          (latest.tableLabel || "Bàn " + latest.tableId.slice(1));
     alert.hidden = false;
   }
 });

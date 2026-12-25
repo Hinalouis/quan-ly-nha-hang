@@ -1,16 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { normalizeQrOrder, receiptNumber } from "../qr-orders.mjs";
+import { normalizeQrOrder, qrOrderMatches, receiptNumber } from "../qr-orders.mjs";
 import { deletePaidBill, payBill } from "../marketing/poster-studio/pos/assets/bills.mjs";
 
 test("QR orders validate table and seats and price items from the catalog", () => {
   const order = {
-    key: "0e44e3ea-e5cf-4423-8d91-135904e9b972", table: "t2",
+    key: "0e44e3ea-e5cf-4423-8d91-135904e9b972", table: "main1-2",
     guests: 2, seats: [3, 1], items: [{ id: "bay-p1", qty: 2, price: 1 }],
   };
   const normalized = normalizeQrOrder(order);
-  assert.equal(normalized.tableId, "t2");
+  assert.equal(normalized.tableId, "main1-2");
   assert.deepEqual(normalized.seats, [1, 3]);
+  assert.equal(normalized.tableLabel,"Nhà chính · Screen 1 · Bàn 2");
+  assert.equal(normalizeQrOrder({ ...order, table:"t2" }), null);
+  assert.equal(normalizeQrOrder({ ...order, table:"t2",seats:[1,2] }).tableId, "t2");
+  assert.equal(qrOrderMatches({ ...order, table:"t2" }, { ...normalized, tableId:"t2" }), true);
   assert.equal(normalized.items[0].price, 20000);
   assert.equal(normalizeQrOrder({ ...order, seats: [1, 1] }), null);
   assert.equal(normalizeQrOrder({ ...order, seats: [1, 5] }), null);
