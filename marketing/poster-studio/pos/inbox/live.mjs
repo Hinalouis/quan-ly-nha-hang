@@ -14,30 +14,86 @@ export function isHandled(order, pos = readPos()) {
   );
 }
 
-export async function pendingOrders() {
+export function applySeatUpdates(pos, orders) {
+  if (!pos?.orders?.length) return { pos, moved: [] };
+  const updates = new Map(
+    orders
+      .filter((order) => order.startedAtCounter && !order.awaitingSeat)
+      .map((order) => [order.code, order]),
+  );
+  const moved = [];
+  const bills = pos.orders.map((bill) => {
+    const order = bill.qrAwaitingSeat && updates.get(bill.qrCode);
+    if (!order) return bill;
+    moved.push(order);
+    return {
+      ...bill,
+      tableId: order.tableId,
+      tableLabel: order.tableLabel,
+      seats: order.seats,
+      guests: order.guests,
+      qrAwaitingSeat: false,
+    };
+  });
+  if (!moved.length) return { pos, moved };
+  const tables = new Map(pos.tables.map((table) => [table.id, table]));
+  for (const order of moved) {
+    if (!tables.has(order.tableId))
+      tables.set(order.tableId, { id: order.tableId, name: order.tableLabel });
+  }
+  const occupied = new Set(
+    bills.filter((bill) => bill.status === "open").map((bill) => bill.tableId),
+  );
+  const next = {
+    ...pos,
+    orders: bills,
+    tables: [...tables.values()].map((table) => ({
+      ...table,
+      status: occupied.has(table.id) ? "serving" : "empty",
+    })),
+  };
+  return { pos: next, moved };
+}
+
+export async function pendingOrders(onMoved) {
   const device = localStorage.getItem("bay-qr-device");
   const response = await fetch("/api/qr/inbox", {
     cache: "no-store",
     headers: device ? { "X-Bay-Device": device } : {},
   });
   if (!response.ok) throw Error("Inbox unavailable");
-  const pos = readPos();
-  return (await response.json()).filter((order) => !isHandled(order, pos));
+  const orders = await response.json();
+  const current = readPos();
+  const { pos, moved } = applySeatUpdates(current, orders);
+  if (moved.length) {
+    localStorage.setItem("bay-pos-v1", JSON.stringify(pos));
+    onMoved?.(moved);
+  }
+  return orders.filter((order) => !isHandled(order, pos));
 }
 
-export function watchOrders(onOrders) {
+export function watchOrders(onOrders, onMoved) {
   let active = true,
     loading = false,
+    queued = false,
     socket,
     retry;
   async function refresh() {
-    if (!active || loading) return;
+    if (!active) return;
+    if (loading) {
+      queued = true;
+      return;
+    }
     loading = true;
     try {
-      onOrders(await pendingOrders());
+      onOrders(await pendingOrders(onMoved));
     } catch {
     } finally {
       loading = false;
+      if (queued) {
+        queued = false;
+        refresh();
+      }
     }
   }
   function connect() {

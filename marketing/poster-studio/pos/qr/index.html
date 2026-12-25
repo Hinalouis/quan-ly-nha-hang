@@ -1,23 +1,46 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mã QR tại bàn · The Bay</title>
-<link rel="stylesheet" href="/menu/menu.css"><style>
+<link rel="stylesheet" href="/menu/menu.css?v=balcony1"><link rel="stylesheet" href="/menu/floor.css?v=balcony1"><style>
 .qr-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:18px}.qr-toolbar h1{font-size:clamp(28px,5vw,48px)}
 .qr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}.qr-card{background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;break-inside:avoid}.qr-card h2{margin:0}.qr-card img{width:min(100%,170px);display:block;margin:6px auto}.qr-card a{color:#1b655e;margin:0 5px}.qr-card small{display:block}.qr-card p{margin:4px 0}
-@media print{header,.qr-toolbar,.qr-card a{display:none}.qr-grid{grid-template-columns:repeat(3,1fr)}.qr-card{padding:3mm}.qr-card img{width:40mm}}
+.qr-floor{display:grid;grid-template-columns:minmax(200px,320px) minmax(0,1fr);gap:18px;background:#193e38;color:#fff8e5;border-radius:14px;padding:14px;margin-bottom:18px;align-items:center}
+.qr-floor .floor-map{max-height:460px;margin:0}.qr-floor h2{margin:0}.qr-floor select{width:100%;max-width:300px;background:#fff9eb;color:#23383b;padding:8px;border-radius:8px}
+@media(max-width:560px){.qr-floor{grid-template-columns:minmax(125px,42%) 1fr;gap:12px;padding:9px}.qr-floor h2{font-size:17px}}
+@media print{header,.qr-toolbar,.qr-floor,.qr-card a{display:none}.qr-grid{grid-template-columns:repeat(3,1fr)}.qr-card{padding:3mm}.qr-card img{width:40mm}}
 </style></head><body><header class="hero" style="min-height:0"><nav><a class="brand" href="/pos/">THE BAY <small>POS</small></a><a href="/menu/" style="color:white">Mở thực đơn</a></nav></header>
 <main><div class="qr-toolbar"><div><h1>Mã QR tại bàn</h1><p>In và đặt đúng bàn. Mã tổng cho khách tự chọn bàn.</p></div><button class="primary" id="print">In mã QR</button></div>
+<section class="qr-floor"><div id="map"></div><div><h2>Sơ đồ nhà hàng</h2><p>Chạm vào khu trên sơ đồ hoặc chọn khu để hiện đúng mã QR.</p><label for="qr-zone">Khu vực</label><br><select id="qr-zone"><option value="">Tất cả khu</option></select></div></section>
 <div id="cards" class="qr-grid"></div></main>
 <script type="module">
-import { planTables, floorLabel } from "/menu/plan-data.mjs?v=seats1";
-const data = await (await fetch("/menu/floor-plan.json?v=seats1")).json();
-for (const table of [{ id:"menu" }, ...planTables(data)]) {
+import { planTables, floorLabel, PLAN_URL, vietnamesePlanText } from "/menu/plan-data.mjs?v=balcony1";
+import { floorIllustration } from "/menu/floor-picker.mjs?v=balcony1";
+const plan = await (await fetch(PLAN_URL)).json();
+const t = vietnamesePlanText(plan);
+const selector = document.getElementById("qr-zone");
+for (const zone of plan.zones.filter(zone=>zone.tables.length)) {
+  const option = document.createElement("option");
+  option.value=zone.id; option.textContent=zone.label; selector.append(option);
+}
+const cards = document.getElementById("cards");
+for (const table of [{ id:"menu" }, ...planTables(plan)]) {
   const title = table.zone ? floorLabel(table) : "Thực đơn chung";
-  const card = document.createElement("article"); card.className = "qr-card";
+  const card = document.createElement("article");
+  card.className = "qr-card";
+  card.dataset.zone = table.zone?.id ?? "";
   const heading=document.createElement("h2"); heading.textContent=title;
   const img=document.createElement("img"); img.src="/pos/qr/"+table.id+".svg"; img.alt="Mã QR "+title;
   const hint=document.createElement("small"); hint.textContent="Scan to view menu & order";
-  const link=document.createElement("a"); link.textContent="Thử quét"; link.href="/menu/"+(table.zone?"?table="+table.id:"");
+  const link=document.createElement("a"); link.textContent="Mở thực đơn"; link.href="/menu/"+(table.zone?"?table="+table.id:"");
   const download=document.createElement("a"); download.textContent="Tải QR"; download.href=img.src; download.download="The-Bay-"+table.id+".svg";
-  card.append(heading,img,hint,link,download); document.getElementById("cards").append(card);
+  card.append(heading,img,hint,link,download); cards.append(card);
 }
+function pickZone(id, focus=false) {
+  selector.value=id;
+  for (const card of cards.children) card.hidden = Boolean(id && card.dataset.zone !== id);
+  const picture = floorIllustration(plan,{t,activeZone:id,onZone:zone=>pickZone(zone,true)});
+  document.getElementById("map").replaceChildren(picture);
+  if(focus) picture.querySelector('[role="button"][aria-pressed="true"]')?.focus({preventScroll:true});
+}
+selector.addEventListener("change",()=>pickZone(selector.value));
+pickZone("");
 document.getElementById("print").onclick=()=>window.print();
 </script></body></html>

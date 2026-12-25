@@ -1,4 +1,4 @@
-import { readPos, isHandled, watchOrders } from "./live.mjs?v=2";
+import { readPos, isHandled, watchOrders } from "./live.mjs?v=balcony1";
 
 const $ = (id) => document.getElementById(id);
 const total = new Intl.NumberFormat("vi-VN", {
@@ -45,6 +45,7 @@ function accept(ticket) {
     id: "qr-" + ticket.code,
     code: "QR " + ticket.code,
     qrCode: ticket.code,
+    qrAwaitingSeat: Boolean(ticket.awaitingSeat),
     seats: ticket.seats,
     guests: ticket.guests,
     tableId: ticket.tableId,
@@ -57,7 +58,9 @@ function accept(ticket) {
   });
   try {
     localStorage.setItem("bay-pos-v1", JSON.stringify(pos));
-    location.assign("/pos/#ban-hang");
+    location.assign(
+      "/pos/?qr=" + encodeURIComponent(ticket.code) + "#ban-hang",
+    );
   } catch {
     status("Chưa lưu được đơn. Hãy thử lại trên thiết bị này.");
   }
@@ -76,7 +79,11 @@ function ignore(ticket, orders) {
   }
 }
 function render(orders) {
-  const snapshot = orders.map((order) => order.code).join(",");
+  const snapshot = orders
+    .map(
+      (order) => order.code + "@" + order.tableId + ":" + order.seats.join(","),
+    )
+    .join(";");
   if (rendered === snapshot) return;
   rendered = snapshot;
   status(
@@ -94,12 +101,17 @@ function render(orders) {
       "Bàn " + ticket.tableId.slice(1);
     element(
       "h2",
-      "#" + ticket.code + " · " + table + " · Ghế " + ticket.seats.join(", "),
+      "#" +
+        ticket.code +
+        " · " +
+        table +
+        (ticket.seats.length ? " · Ghế " + ticket.seats.join(", ") : ""),
       card,
     );
     element(
       "small",
-      ticket.guests + " khách · " + when.format(ticket.created),
+      (ticket.guests ? ticket.guests + " khách · " : "") +
+        when.format(ticket.created),
       card,
     );
     const list = element("ul", "", card);

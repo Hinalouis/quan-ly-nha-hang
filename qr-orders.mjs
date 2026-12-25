@@ -19,20 +19,51 @@ const integer = (value, min, max) =>
   Number.isInteger(value) && value >= min && value <= max;
 export const receiptNumber = (number) => String(number).padStart(5, "0");
 
-export function normalizeQrOrder(input) {
+const counterId = "counter-pickup";
+const counterLabel = "Quầy · Chưa chọn bàn";
+
+function normalizeSeat(input) {
   const table = tables.get(input?.table);
   if (
     !table ||
-    !uuid(input.key) ||
     !integer(input.guests, 1, table.seats.length) ||
     !Array.isArray(input.seats) ||
     input.seats.length !== input.guests ||
     new Set(input.seats).size !== input.guests ||
-    !input.seats.every((seat) => integer(seat, 1, table.seats.length)) ||
+    !input.seats.every((seat) => integer(seat, 1, table.seats.length))
+  )
+    return null;
+  return {
+    tableId: table.id,
+    tableLabel: floorLabel(table),
+    seats: [...input.seats].sort((a, b) => a - b),
+    guests: input.guests,
+  };
+}
+
+export function normalizeQrOrder(input) {
+  if (
+    !uuid(input?.key) ||
     !Array.isArray(input.items) ||
     !integer(input.items.length, 1, 30)
   )
     return null;
+  const counter =
+    input.table === counterId &&
+    input.guests === 0 &&
+    Array.isArray(input.seats) &&
+    !input.seats.length;
+  const place = counter
+    ? {
+        tableId: counterId,
+        tableLabel: counterLabel,
+        seats: [],
+        guests: 0,
+        awaitingSeat: true,
+        startedAtCounter: true,
+      }
+    : normalizeSeat(input);
+  if (!place) return null;
   const items = [],
     seen = new Set();
   for (const item of input.items) {
@@ -46,16 +77,12 @@ export function normalizeQrOrder(input) {
       qty: item.qty,
     });
   }
-  return {
-    tableId: table.id,
-    tableLabel: floorLabel(table),
-    seats: [...input.seats].sort((a, b) => a - b),
-    guests: input.guests,
-    items,
-  };
+  return { ...place, items };
 }
 
 export function qrOrderMatches(input, previous) {
+  if (previous.startedAtCounter)
+    previous = { ...previous, tableId: counterId, seats: [], guests: 0 };
   if (
     !Array.isArray(input?.seats) ||
     !Array.isArray(input?.items) ||
@@ -93,6 +120,7 @@ export async function qrApi(request, env) {
   ];
   const writable = [
     "/api/qr/order",
+    "/api/qr/seat",
     "/api/qr/subscribe",
     "/api/qr/manager/unlock",
     "/api/qr/manager/lock",
@@ -173,6 +201,7 @@ export class QrOrders {
       return this.push.register(input?.endpoint)
         ? json({ ok: true })
         : json({}, 400);
+    if (path === "/api/qr/seat") return this.assignSeat(input);
     if (path === "/api/qr/order") {
       if (!uuid(input?.key)) return json({}, 400);
       const previous = this.sql
@@ -207,16 +236,51 @@ export class QrOrders {
         )
         .one();
       const code = receiptNumber(result.number);
-      for (const socket of this.ctx.getWebSockets?.() ?? []) {
-        try {
-          socket.send(JSON.stringify({ code, tableId: order.tableId }));
-        } catch {}
-      }
+      this.broadcast({ code, tableId: order.tableId });
       if (this.ctx.waitUntil)
         this.ctx.waitUntil(this.push.notify(new URL(request.url).origin));
       return json({ code }, 201);
     }
     return json({}, 404);
+  }
+
+  broadcast(update) {
+    for (const socket of this.ctx.getWebSockets?.() ?? []) {
+      try {
+        socket.send(JSON.stringify(update));
+      } catch {}
+    }
+  }
+
+  assignSeat(input) {
+    const position = normalizeSeat(input);
+    if (!uuid(input?.key) || !position) return json({}, 400);
+    const record = this.sql
+      .exec(
+        "SELECT number,data FROM tickets WHERE key=? AND created>? AND phase!='dismissed'",
+        input.key,
+        Date.now() - 86400000,
+      )
+      .toArray()[0];
+    if (!record) return json({}, 404);
+    const previous = JSON.parse(record.data);
+    const code = receiptNumber(record.number);
+    if (!previous.startedAtCounter) return json({}, 409);
+    if (!previous.awaitingSeat) {
+      return previous.tableId === position.tableId &&
+        previous.guests === position.guests &&
+        previous.seats.every((seat, i) => seat === position.seats[i])
+        ? json({ code })
+        : json({}, 409);
+    }
+    const updated = { ...previous, ...position, awaitingSeat: false };
+    this.sql.exec(
+      "UPDATE tickets SET data=? WHERE number=?",
+      JSON.stringify(updated),
+      record.number,
+    );
+    this.broadcast({ code, tableId: position.tableId, seatAssigned: true });
+    return json({ code });
   }
 
   manager(request, path) {

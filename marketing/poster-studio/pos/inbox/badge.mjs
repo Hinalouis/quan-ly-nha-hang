@@ -1,30 +1,51 @@
-import { watchOrders } from "./live.mjs?v=2";
+import { watchOrders } from "./live.mjs?v=balcony1";
 
 const badge = document.getElementById("qr-pending");
 const alert = document.getElementById("qr-alert");
 const message = document.getElementById("qr-alert-text");
+const alertLink = document.getElementById("qr-alert-link");
 const permission = document.getElementById("qr-enable");
-let seen = new Set();
-watchOrders((orders) => {
-  badge.hidden = !orders.length;
-  badge.textContent = String(orders.length);
-  badge.setAttribute("aria-label", orders.length + " đơn QR đang chờ");
-  const newlySeen = orders.filter((order) => !seen.has(order.code));
-  seen = new Set(orders.map((order) => order.code));
-  if (!orders.length) alert.hidden = true;
-  if (newlySeen.length) {
-    const latest = newlySeen[0];
-    message.textContent =
-      newlySeen.length > 1
-        ? newlySeen.length + " đơn QR đang chờ"
-        : "Đơn QR #" +
-          latest.code +
-          " · " +
-          (latest.tableLabel || "Bàn " + latest.tableId.slice(1));
+let seen = new Set(),
+  movedNotice = "";
+watchOrders(
+  (orders) => {
+    badge.hidden = !orders.length;
+    badge.textContent = String(orders.length);
+    badge.setAttribute("aria-label", orders.length + " đơn QR đang chờ");
+    const newlySeen = orders.filter((order) => !seen.has(order.code));
+    seen = new Set(orders.map((order) => order.code));
+    if (!orders.length && !movedNotice) alert.hidden = true;
+    if (newlySeen.length) {
+      const latest = newlySeen[0];
+      alertLink.href = "/pos/inbox/";
+      alertLink.textContent = "Xem đơn QR";
+      message.textContent =
+        newlySeen.length > 1
+          ? newlySeen.length + " đơn QR đang chờ"
+          : "Đơn QR #" +
+            latest.code +
+            " · " +
+            (latest.tableLabel || "Bàn " + latest.tableId.slice(1));
+      alert.hidden = false;
+    }
+  },
+  (moved) => {
+    const last = moved.at(-1);
+    movedNotice =
+      "Đơn QR #" +
+      last.code +
+      " đã chọn " +
+      last.tableLabel +
+      " · Ghế " +
+      last.seats.join(", ");
+    message.textContent = movedNotice;
+    alertLink.href = "/pos/?qr=" + encodeURIComponent(last.code) + "#ban-hang";
+    alertLink.textContent = "Xem bàn trong POS";
     alert.hidden = false;
-  }
-});
+  },
+);
 document.getElementById("qr-hide").addEventListener("click", () => {
+  movedNotice = "";
   alert.hidden = true;
 });
 

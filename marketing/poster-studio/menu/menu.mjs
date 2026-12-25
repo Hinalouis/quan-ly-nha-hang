@@ -1,5 +1,9 @@
-import { planTables } from "./plan-data.mjs?v=seats1";
-import { floorPicker, locationLabel } from "./floor-picker.mjs?v=seats1";
+import { planTables, PLAN_URL } from "./plan-data.mjs?v=balcony1";
+import {
+  floorPicker,
+  floorIllustration,
+  locationLabel,
+} from "./floor-picker.mjs?v=balcony1";
 const languages = {
   vi: "Tiếng Việt",
   en: "English",
@@ -66,6 +70,33 @@ let money;
 const format = (amount) => money.format(amount);
 const dialog = $("checkout");
 const floorDialog = $("floor-dialog");
+const unseatedKey = "bay-counter-orders";
+function readCounterOrders() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(unseatedKey));
+    if (Array.isArray(stored))
+      return stored.filter((order) => Date.now() - order.created < 86400000);
+  } catch {}
+  return (read(unseatedKey) || []).filter(
+    (order) => Date.now() - order.created < 86400000,
+  );
+}
+let counterOrders = readCounterOrders();
+function saveCounterOrders(update) {
+  counterOrders = update(readCounterOrders());
+  try {
+    localStorage.setItem(unseatedKey, JSON.stringify(counterOrders));
+  } catch {
+    write(unseatedKey, counterOrders);
+  }
+}
+window.addEventListener("storage", (event) => {
+  if (event.key === unseatedKey && $("counter-orders")) {
+    counterOrders = readCounterOrders();
+    renderCounterOrders();
+  }
+});
+let movingSeat = false;
 dialog.addEventListener("cancel", (event) => {
   if (busy) event.preventDefault();
 });
@@ -115,13 +146,14 @@ function updatePlace() {
       ? " · " + t("seats") + " " + guest.seats.join(", ")
       : "");
 }
-function openFloor() {
+function openFloor(initialZone) {
   floorPicker(floorDialog, {
     plan,
     tables,
     t,
     guest,
     lockedId,
+    initialZone,
     onChoose: (position) => {
       Object.assign(guest, position);
       recordGuest();
@@ -129,6 +161,80 @@ function openFloor() {
       if (dialog.open) showCart();
     },
   });
+}
+function renderCounterOrders() {
+  const block = $("counter-orders");
+  block.replaceChildren();
+  block.hidden = !counterOrders.length;
+  for (const ticket of counterOrders) {
+    const row = node("div", "", "counter-order-row");
+    row.append(
+      node("strong", t("counterOrder") + " #" + ticket.code),
+      button(
+        t("counterChoose"),
+        () => chooseCounterSeat(ticket),
+        "floor-choice",
+      ),
+    );
+    block.append(row);
+  }
+}
+function chooseCounterSeat(ticket) {
+  if (movingSeat) return;
+  floorPicker(floorDialog, {
+    plan,
+    tables,
+    t,
+    guest: {
+      table: lockedId === "bar-1" ? "" : lockedId,
+      guests: 1,
+      seats: [],
+    },
+    onChoose: (position) => assignCounterSeat(ticket, position),
+  });
+}
+async function assignCounterSeat(ticket, position) {
+  if (movingSeat) return;
+  movingSeat = true;
+  const status = $("counter-status");
+  try {
+    const res = await fetch("/api/qr/seat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...position, key: ticket.key }),
+    });
+    if (!res.ok) throw Error();
+    saveCounterOrders((orders) =>
+      orders.filter((order) => order.code !== ticket.code),
+    );
+    if (!lockedId || lockedId === position.table) {
+      Object.assign(guest, position);
+      recordGuest();
+      updatePlace();
+    }
+    renderCounterOrders();
+    if (dialog.open) {
+      area(t("sent"));
+      dialog.append(
+        node("strong", ticket.code, "receipt"),
+        node(
+          "p",
+          tableLabel(position.table) +
+            " · " +
+            t("seats") +
+            " " +
+            position.seats.join(", "),
+        ),
+        node("p", t("counterUpdated")),
+        button(t("back"), () => dialog.close(), "primary"),
+      );
+    } else status.textContent = t("counterUpdated");
+  } catch {
+    if (dialog.open) dialog.append(node("p", t("error"), "hint"));
+    else status.textContent = t("error");
+  } finally {
+    movingSeat = false;
+  }
 }
 function choice(value, label, selected, onClick) {
   const control = button(label, onClick, selected ? "is-selected" : "");
@@ -256,7 +362,7 @@ function render() {
   scopes.id = "scopes";
   const controls = node("div", "", "menu-tools");
   controls.append(search, scopes, filters);
-  const position = button("", openFloor, "position-control");
+  const position = button("", () => openFloor(), "position-control");
   position.id = "position-control";
   position.setAttribute("aria-haspopup", "dialog");
   const list = node("div");
@@ -281,7 +387,26 @@ function render() {
   );
   review.id = "review";
   footer.append(review);
-  app.replaceChildren(position, controls, list, footer);
+  const teaser = node("section", "", "floor-teaser");
+  const picture = floorIllustration(plan, {
+    t,
+    activeZone: tables.find((table) => table.id === guest.table)?.zone.id,
+    onZone: lockedId ? undefined : (zone) => openFloor(zone),
+  });
+  const intro = node("div");
+  intro.append(
+    node("strong", t("planTitle"), "floor-teaser-title"),
+    node("p", t(lockedId ? "planPickSeat" : "planPickZone")),
+    position,
+  );
+  teaser.append(picture, intro);
+  const counter = node("section", "", "counter-orders");
+  counter.id = "counter-orders";
+  const counterStatus = node("p", "", "counter-status");
+  counterStatus.id = "counter-status";
+  counterStatus.setAttribute("role", "status");
+  app.replaceChildren(teaser, counter, counterStatus, controls, list, footer);
+  renderCounterOrders();
   updatePlace();
   renderFilters();
   renderList();
@@ -395,7 +520,7 @@ function showCart() {
           "hint",
         )
       : node("p", t("selectError"), "hint"),
-    button(t("planTitle"), openFloor, "floor-choice"),
+    button(t("planTitle"), () => openFloor(), "floor-choice"),
   );
   const message = node("p", "", "hint");
   message.setAttribute("role", "status");
@@ -404,6 +529,11 @@ function showCart() {
     () => submitOrder(submit, message),
     "primary",
   );
+  const later = button(
+    t("counterLater"),
+    () => submitOrder(later, message, true),
+    "floor-choice counter-later",
+  );
   dialog.append(
     list,
     location,
@@ -411,20 +541,21 @@ function showCart() {
     node("p", t("note"), "hint"),
     message,
     submit,
+    later,
   );
   renderList();
 }
-async function submitOrder(submit, message) {
+async function submitOrder(submit, message, beforeSeating = false) {
   if (busy) return;
-  if (!guest.table || guest.seats.length !== guest.guests) {
+  if (!beforeSeating && (!guest.table || guest.seats.length !== guest.guests)) {
     message.textContent = t("selectError");
     openFloor();
     return;
   }
   const payload = {
-    table: guest.table,
-    guests: guest.guests,
-    seats: guest.seats,
+    table: beforeSeating ? "counter-pickup" : guest.table,
+    guests: beforeSeating ? 0 : guest.guests,
+    seats: beforeSeating ? [] : guest.seats,
     items: [...cart].map(([id, qty]) => ({ id, qty })),
   };
   const signature = JSON.stringify(payload);
@@ -449,19 +580,33 @@ async function submitOrder(submit, message) {
     guest.attempt = null;
     recordGuest();
     area(t("sent"));
-    dialog.append(
-      node("strong", code, "receipt"),
-      node(
-        "p",
-        tableLabel(guest.table) +
-          " · " +
-          t("seats") +
-          " " +
-          guest.seats.join(", "),
-      ),
-      node("p", t("sentBody")),
-      button(t("back"), () => dialog.close(), "primary"),
-    );
+    if (beforeSeating) {
+      const ticket = { code, key, created: Date.now() };
+      saveCounterOrders((orders) => [
+        ...orders.filter((order) => order.code !== ticket.code),
+        ticket,
+      ]);
+      renderCounterOrders();
+      dialog.append(
+        node("strong", code, "receipt"),
+        node("p", t("counterOrder") + " · " + t("counterUnseated")),
+        button(t("counterChoose"), () => chooseCounterSeat(ticket), "primary"),
+        button(t("back"), () => dialog.close(), "floor-choice"),
+      );
+    } else
+      dialog.append(
+        node("strong", code, "receipt"),
+        node(
+          "p",
+          tableLabel(guest.table) +
+            " · " +
+            t("seats") +
+            " " +
+            guest.seats.join(", "),
+        ),
+        node("p", t("sentBody")),
+        button(t("back"), () => dialog.close(), "primary"),
+      );
     renderList();
   } catch {
     message.textContent = t("error");
@@ -480,8 +625,8 @@ async function init() {
   $("language").value = language;
   const responses = await Promise.all([
     fetch("/menu/catalog.json?v=20261224-menu2"),
-    fetch("/menu/languages.json?v=seats1"),
-    fetch("/menu/floor-plan.json?v=seats1"),
+    fetch("/menu/languages.json?v=balcony1"),
+    fetch(PLAN_URL),
   ]);
   if (responses.some((response) => !response.ok)) throw Error();
   [catalog, dictionary, plan] = await Promise.all(

@@ -1,4 +1,4 @@
-import { stationLabel } from "./plan-data.mjs?v=seats1";
+import { stationLabel } from "./plan-data.mjs?v=balcony1";
 
 const ns = "http://www.w3.org/2000/svg";
 function html(tag, text = "", className = "") {
@@ -132,6 +132,7 @@ function drawZone(
     selectTable,
     selectSeat,
     locked,
+    tableOnly = false,
   },
 ) {
   const [x, y, width, height] = zone.box;
@@ -165,7 +166,7 @@ function drawZone(
         );
       drawShape(chair, item);
       if (zoom) label(chair, sx + w / 2, sy + h / 2, String(n), "seat-number");
-      if (zoom && current)
+      if (zoom && current && !tableOnly)
         interactive(
           chair,
           t(kind === "sofa" && station.kind === "sofa" ? "sofa" : "seat") +
@@ -190,18 +191,69 @@ function drawZone(
       interactive(shell, tableName, false, () => selectTable(station.id));
     layer.append(shell);
   }
-  if (!zoom && zone.tables.length)
+  if (!zoom && zone.tables.length && selectZone)
     interactive(layer, zoneName(zone, t), active, () => selectZone(zone.id));
   root.append(layer);
 }
 
+export function floorIllustration(plan, { t, activeZone, onZone } = {}) {
+  const map = svg("svg", {
+    viewBox: (plan.viewBox || [0, 70, 840, 1325]).join(" "),
+    class: "floor-map floor-overview",
+    "aria-label": t("planTitle"),
+  });
+  map.append(
+    svg("rect", {
+      x: 16,
+      y: 73,
+      width: 808,
+      height: 1272,
+      rx: 5,
+      class: "floor-shell",
+    }),
+  );
+  map.append(svg("path", { d: "M363 78H477V1344H363Z", class: "floor-aisle" }));
+  map.append(
+    svg("path", { d: "M364 1344H476V1548H364Z", class: "floor-outside" }),
+  );
+  map.append(svg("path", { d: "M364 1346H476", class: "floor-threshold" }));
+  label(map, 420, 1372, t("planEntrance"), "zone-name");
+  label(map, 420, 298, t("planAisle"), "aisle-name");
+  label(map, 420, 1484, t("planOutside"), "aisle-name floor-outside-label");
+  for (const y of [420, 650, 860, 1120, 1310])
+    label(map, 420, y, "↑", "aisle-arrow");
+  for (const zone of plan.zones)
+    drawZone(map, zone, {
+      t,
+      active: zone.id === activeZone,
+      seats: [],
+      selectZone: onZone,
+    });
+  return map;
+}
+
 export function floorPicker(
   dialog,
-  { plan, tables, t, guest, lockedId, onChoose },
+  {
+    plan,
+    tables,
+    t,
+    guest,
+    lockedId,
+    initialZone,
+    tableOnly = false,
+    onChoose,
+  },
 ) {
   const getTable = (id) => tables.find((table) => table.id === id);
   let table = getTable(lockedId || guest.table);
   let zone = table?.zone;
+  if (!lockedId && initialZone) {
+    zone = plan.zones.find((candidate) => candidate.id === initialZone) || zone;
+    if (table?.zone.id !== zone?.id)
+      table =
+        zone?.tables.length === 1 ? getTable(zone.tables[0].id) : undefined;
+  }
   let guests = table
     ? Math.min(Math.max(1, guest.guests), table.seats.length)
     : 1;
@@ -260,52 +312,34 @@ export function floorPicker(
       html(
         "p",
         isDetail
-          ? t(table ? "planPickSeat" : "planPickTable")
+          ? t(table && !tableOnly ? "planPickSeat" : "planPickTable")
           : t("planPickZone"),
         "floor-help",
       ),
     );
-    const map = svg("svg", {
-      viewBox: isDetail ? zone.box.join(" ") : "0 70 840 1325",
-      class: "floor-map " + (isDetail ? "floor-detail" : "floor-overview"),
-      "aria-label": title.textContent,
-    });
-    if (!isDetail) {
-      map.append(
-        svg("rect", {
-          x: 16,
-          y: 73,
-          width: 808,
-          height: 1272,
-          fill: "#202226",
-          stroke: "#c5c4bc",
-          "stroke-width": 4,
-        }),
-      );
-      map.append(
-        svg("path", {
-          d: "M363 78H477V1344H363Z",
-          fill: "#1a1b1d",
-          stroke: "#585956",
-          "stroke-dasharray": "6 5",
-        }),
-      );
-      label(map, 420, 1370, t("planEntrance"), "zone-name");
-      label(map, 420, 298, t("planAisle"), "aisle-name");
-      for (const y of [420, 650, 860, 1120, 1310])
-        label(map, 420, y, "↑", "aisle-arrow");
-    }
-    for (const area of isDetail ? [zone] : plan.zones)
-      drawZone(map, area, {
+    const map = isDetail
+      ? svg("svg", {
+          viewBox: zone.box.join(" "),
+          class: "floor-map floor-detail",
+          "aria-label": title.textContent,
+        })
+      : floorIllustration(plan, {
+          t,
+          activeZone: zone?.id,
+          onZone: selectZone,
+        });
+    if (isDetail)
+      drawZone(map, zone, {
         t,
-        active: area === zone,
+        active: true,
         table,
         seats,
-        zoom: isDetail,
+        zoom: true,
         selectZone,
         selectTable,
         selectSeat,
         locked: !!lockedId,
+        tableOnly,
       });
     main.append(map);
     if (!isDetail) {
@@ -330,7 +364,7 @@ export function floorPicker(
       }
       main.append(alternatives);
     }
-    if (isDetail && table) {
+    if (isDetail && table && !tableOnly) {
       const controls = html("div", "", "floor-options floor-seat-list");
       const select = html("select");
       select.id = "floor-people";
@@ -373,9 +407,9 @@ export function floorPicker(
     const footer = html("footer", "", "floor-confirm");
     footer.append(html("strong", locationLabel(table, t)));
     const confirm = button(
-      t("planSave"),
+      t(tableOnly ? "planSelectLocation" : "planSave"),
       () => {
-        if (!table || seats.length !== guests) return;
+        if (!table || (!tableOnly && seats.length !== guests)) return;
         onChoose({
           table: table.id,
           guests,
@@ -385,7 +419,8 @@ export function floorPicker(
       },
       "primary",
     );
-    confirm.disabled = !isDetail || !table || seats.length !== guests;
+    confirm.disabled =
+      !isDetail || !table || (!tableOnly && seats.length !== guests);
     footer.append(confirm);
     dialog.replaceChildren(heading, main, footer);
     dialog.scrollTop = focus === "floor-title" ? 0 : scroll;

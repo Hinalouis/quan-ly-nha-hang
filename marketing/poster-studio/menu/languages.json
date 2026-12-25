@@ -197,7 +197,16 @@
     "zone_lounge": "Row 3 · Lounge",
     "zone_round2": "Round tables · Row 2",
     "zone_round1": "Round tables · Row 1",
-    "zone_bar": "Bar area"
+    "zone_bar": "Bar area",
+    "zone_balcony-left": "Left balcony",
+    "zone_balcony-right": "Right balcony",
+    "planSelectLocation": "Select location",
+    "planOutside": "Outside the entrance",
+    "counterLater": "Order at the counter, choose seats later",
+    "counterOrder": "Counter order",
+    "counterUnseated": "No seats selected yet",
+    "counterChoose": "Choose seats for order",
+    "counterUpdated": "Your table and seats have been updated."
   },
   "vi": {
     "language": "Ngôn ngữ",
@@ -317,7 +326,16 @@
     "zone_lounge": "Hàng 3 · Lounge",
     "zone_round2": "Bàn tròn · Hàng 2",
     "zone_round1": "Bàn tròn · Hàng 1",
-    "zone_bar": "Khu quầy bar"
+    "zone_bar": "Khu quầy bar",
+    "zone_balcony-left": "Ban công trái",
+    "zone_balcony-right": "Ban công phải",
+    "planSelectLocation": "Chọn vị trí",
+    "planOutside": "Ngoài lối vào",
+    "counterLater": "Gọi ở quầy, chọn bàn sau",
+    "counterOrder": "Đơn tại quầy",
+    "counterUnseated": "Chưa chọn bàn",
+    "counterChoose": "Chọn bàn cho đơn",
+    "counterUpdated": "Đã cập nhật bàn và ghế."
   },
   "ko": {
     "language": "언어",
@@ -437,7 +455,16 @@
     "zone_lounge": "3열 · 라운지",
     "zone_round2": "원형 테이블 · 2열",
     "zone_round1": "원형 테이블 · 1열",
-    "zone_bar": "바 구역"
+    "zone_bar": "바 구역",
+    "zone_balcony-left": "왼쪽 발코니",
+    "zone_balcony-right": "오른쪽 발코니",
+    "planSelectLocation": "위치 선택",
+    "planOutside": "입구 바깥",
+    "counterLater": "카운터에서 먼저 주문하고 나중에 좌석 선택",
+    "counterOrder": "카운터 주문",
+    "counterUnseated": "좌석 미선택",
+    "counterChoose": "주문의 좌석 선택",
+    "counterUpdated": "테이블과 좌석을 업데이트했습니다."
   },
   "ja": {
     "language": "言語",
@@ -557,7 +584,16 @@
     "zone_lounge": "3列目 · ラウンジ",
     "zone_round2": "丸テーブル · 2列目",
     "zone_round1": "丸テーブル · 1列目",
-    "zone_bar": "バーエリア"
+    "zone_bar": "バーエリア",
+    "zone_balcony-left": "左バルコニー",
+    "zone_balcony-right": "右バルコニー",
+    "planSelectLocation": "場所を選択",
+    "planOutside": "入口の外",
+    "counterLater": "カウンターで先に注文し、後で席を選ぶ",
+    "counterOrder": "カウンター注文",
+    "counterUnseated": "座席未選択",
+    "counterChoose": "注文の座席を選ぶ",
+    "counterUpdated": "テーブルと座席を更新しました。"
   },
   "zh-CN": {
     "language": "语言",
@@ -677,7 +713,16 @@
     "zone_lounge": "第3排 · 休闲区",
     "zone_round2": "圆桌 · 第2排",
     "zone_round1": "圆桌 · 第1排",
-    "zone_bar": "吧台区"
+    "zone_bar": "吧台区",
+    "zone_balcony-left": "左侧露台",
+    "zone_balcony-right": "右侧露台",
+    "planSelectLocation": "确认位置",
+    "planOutside": "入口外侧",
+    "counterLater": "先在吧台下单，稍后选座",
+    "counterOrder": "吧台订单",
+    "counterUnseated": "尚未选座",
+    "counterChoose": "为订单选座",
+    "counterUpdated": "已更新餐桌和座位。"
   },
   "ru": {
     "language": "Язык",
@@ -797,7 +842,16 @@
     "zone_lounge": "Ряд 3 · лаунж",
     "zone_round2": "Круглые столы · ряд 2",
     "zone_round1": "Круглые столы · ряд 1",
-    "zone_bar": "Бар"
+    "zone_bar": "Бар",
+    "zone_balcony-left": "Левый балкон",
+    "zone_balcony-right": "Правый балкон",
+    "planSelectLocation": "Выбрать место",
+    "planOutside": "Снаружи у входа",
+    "counterLater": "Заказать у стойки, выбрать места позже",
+    "counterOrder": "Заказ у стойки",
+    "counterUnseated": "Места ещё не выбраны",
+    "counterChoose": "Выбрать места для заказа",
+    "counterUpdated": "Стол и места обновлены."
   },
   "fr": {
     "language": "Langue",
@@ -917,7 +971,16 @@
     "zone_lounge": "Rangée 3 · salon",
     "zone_round2": "Tables rondes · rangée 2",
     "zone_round1": "Tables rondes · rangée 1",
-    "zone_bar": "Bar"
+    "zone_bar": "Bar",
+    "zone_balcony-left": "Balcon gauche",
+    "zone_balcony-right": "Balcon droit",
+    "planSelectLocation": "Choisir cet emplacement",
+    "planOutside": "À l’extérieur de l’entrée",
+    "counterLater": "Commander au comptoir et choisir les places plus tard",
+    "counterOrder": "Commande au comptoir",
+    "counterUnseated": "Places à choisir",
+    "counterChoose": "Choisir les places de la commande",
+    "counterUpdated": "La table et les places ont été mises à jour."
   },
   "de": {
     "language": "Sprache",
@@ -1037,7 +1100,16 @@
     "zone_lounge": "Reihe 3 · Lounge",
     "zone_round2": "Runde Tische · Reihe 2",
     "zone_round1": "Runde Tische · Reihe 1",
-    "zone_bar": "Barbereich"
+    "zone_bar": "Barbereich",
+    "zone_balcony-left": "Linker Balkon",
+    "zone_balcony-right": "Rechter Balkon",
+    "planSelectLocation": "Platz auswählen",
+    "planOutside": "Vor dem Eingang",
+    "counterLater": "An der Theke bestellen und Plätze später wählen",
+    "counterOrder": "Thekenbestellung",
+    "counterUnseated": "Noch keine Plätze gewählt",
+    "counterChoose": "Plätze zur Bestellung wählen",
+    "counterUpdated": "Tisch und Plätze wurden aktualisiert."
   },
   "es": {
     "language": "Idioma",
@@ -1157,6 +1229,15 @@
     "zone_lounge": "Fila 3 · salón",
     "zone_round2": "Mesas redondas · fila 2",
     "zone_round1": "Mesas redondas · fila 1",
-    "zone_bar": "Zona de bar"
+    "zone_bar": "Zona de bar",
+    "zone_balcony-left": "Balcón izquierdo",
+    "zone_balcony-right": "Balcón derecho",
+    "planSelectLocation": "Elegir ubicación",
+    "planOutside": "Fuera de la entrada",
+    "counterLater": "Pedir en la barra y elegir asientos después",
+    "counterOrder": "Pedido en la barra",
+    "counterUnseated": "Asientos sin elegir",
+    "counterChoose": "Elegir asientos para el pedido",
+    "counterUpdated": "Se han actualizado la mesa y los asientos."
   }
 }

@@ -37,3 +37,19 @@ test("deleting a paid QR bill restores actual stock and preserves other bills", 
   assert.deepEqual(removed.removedQrOrders, ["00001"]);
   assert.equal(removed.tables[0].status, "serving");
 });
+
+test("balcony QR stations each have exactly three seats", () => {
+  for(const [id,label] of [["balcony-left","Ban công trái"],["balcony-right","Ban công phải"]]){
+    const payload = {key:"0e44e3ea-e5cf-4423-8d91-135904e9b972",table:id,guests:3,seats:[1,2,3],items:[{id:"bay-p1",qty:1}]};
+    assert.equal(normalizeQrOrder(payload).tableLabel,label);
+    assert.equal(normalizeQrOrder({...payload,guests:4,seats:[1,2,3,4]}),null);
+  }
+});
+
+test("counter order can be submitted without a table and retried after seating", () => {
+  const input={key:"0e44e3ea-e5cf-4423-8d91-135904e9b972",table:"counter-pickup",guests:0,seats:[],items:[{id:"bay-p1",qty:2}]};
+  const queued=normalizeQrOrder(input);
+  assert.equal(queued.awaitingSeat,true);
+  assert.deepEqual(queued.seats,[]);
+  assert.equal(qrOrderMatches(input,{...queued,tableId:"balcony-left",tableLabel:"Ban công trái",guests:1,seats:[2],awaitingSeat:false}),true);
+});

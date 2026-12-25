@@ -1,4 +1,5 @@
 {
+  "viewBox": [0, 70, 840, 1510],
   "zones": [
     {
       "id": "billiards",
@@ -117,6 +118,24 @@
       "fixtures": [],
       "tables": [
         {"id": "bar-1", "kind": "counter", "number": 0, "shapes": [["wood", 625, 969, 163, 331]], "seats": [["chair", 570, 991, 34, 27], ["chair", 570, 1057, 34, 27], ["chair", 570, 1123, 34, 27], ["chair", 570, 1189, 34, 27], ["chair", 570, 1255, 34, 27]]}
+      ]
+    },
+    {
+      "id": "balcony-left",
+      "label": "Ban công trái",
+      "box": [22, 1411, 336, 140],
+      "fixtures": [["rail", 37, 1524, 306, 10]],
+      "tables": [
+        {"id": "balcony-left", "kind": "balcony", "number": 0, "shapes": [], "seats": [["chair", 67, 1466, 54, 42], ["chair", 163, 1466, 54, 42], ["chair", 259, 1466, 54, 42]]}
+      ]
+    },
+    {
+      "id": "balcony-right",
+      "label": "Ban công phải",
+      "box": [482, 1411, 336, 140],
+      "fixtures": [["rail", 497, 1524, 306, 10]],
+      "tables": [
+        {"id": "balcony-right", "kind": "balcony", "number": 0, "shapes": [], "seats": [["chair", 527, 1466, 54, 42], ["chair", 623, 1466, 54, 42], ["chair", 719, 1466, 54, 42]]}
       ]
     }
   ]
