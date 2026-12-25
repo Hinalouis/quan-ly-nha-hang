@@ -1472,11 +1472,69 @@
       h: h * z,
     };
   }
+  // Existing move records contain x/y only. Non-uniform scales are optional,
+  // so old drafts and exported templates continue to render identically.
+  function partMove(value = {}) {
+    const v = value || {};
+    return {
+      x: finiteRange(v.x, 0, -30000, 30000),
+      y: finiteRange(v.y, 0, -30000, 30000),
+      sx: finiteRange(v.sx, 1, .05, 12),
+      sy: finiteRange(v.sy, 1, .05, 12),
+    };
+  }
+  function partTransform(value) {
+    const p = partMove(value);
+    return "translate(" + p.x + " " + p.y + ")" +
+      (p.sx === 1 && p.sy === 1 ? "" : " scale(" + p.sx + " " + p.sy + ")");
+  }
+  function partBox(base, value) {
+    const p = partMove(value);
+    return {
+      x: base.x * p.sx + p.x,
+      y: base.y * p.sy + p.y,
+      w: Math.max(1, base.w) * p.sx,
+      h: Math.max(1, base.h) * p.sy,
+    };
+  }
+  function moveForBox(base, box) {
+    const sx = finiteRange(box.w / Math.max(1, base.w), 1, .05, 12);
+    const sy = finiteRange(box.h / Math.max(1, base.h), 1, .05, 12);
+    return partMove({x: box.x - base.x * sx, y: box.y - base.y * sy, sx, sy});
+  }
+  function resizePartBox(base, box, handle, dx, dy, keepRatio) {
+    const east = handle.includes("e"), west = handle.includes("w"),
+      south = handle.includes("s"), north = handle.includes("n");
+    let w = box.w + (east ? dx : west ? -dx : 0);
+    let h = box.h + (south ? dy : north ? -dy : 0);
+    const bw = Math.max(1, base.w), bh = Math.max(1, base.h);
+    if (keepRatio) {
+      const wr = w / box.w, hr = h / box.h;
+      let factor = east || west
+        ? south || north ? (Math.abs(wr - 1) >= Math.abs(hr - 1) ? wr : hr) : wr
+        : hr;
+      factor = Math.min(Math.min(bw * 12 / box.w, bh * 12 / box.h),
+        Math.max(Math.max(bw * .05 / box.w, bh * .05 / box.h), factor));
+      w = box.w * factor;
+      h = box.h * factor;
+    } else {
+      w = finiteRange(w, box.w, bw * .05, bw * 12);
+      h = finiteRange(h, box.h, bh * .05, bh * 12);
+    }
+    return {
+      x: west ? box.x + box.w - w : east ? box.x : box.x + (box.w - w) / 2,
+      y: north ? box.y + box.h - h : south ? box.y : box.y + (box.h - h) / 2,
+      w, h,
+    };
+  }
   let fontMeasure;
-  function textAppearance(a, s) {
+  function textAppearance(a, s, id) {
     const title = a.key === "title";
-    const font = title ? s.titleFont : s.bodyFont;
-    const color = title ? s.titleTextColor : s.bodyTextColor;
+    const custom = s.partStyles?.[id] || {};
+    const font = Object.hasOwn(TEXT_FONTS, custom.font) ? custom.font :
+      title ? s.titleFont : s.bodyFont;
+    const color = typeof custom.color === "string" && /^#[0-9a-f]{6}$/i.test(custom.color)
+      ? custom.color : title ? s.titleTextColor : s.bodyTextColor;
     const chosen = Object.hasOwn(TEXT_FONTS, font) ? TEXT_FONTS[font] : "";
     const result = { ...a, font: chosen || a.font };
     if (typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color))
@@ -1582,7 +1640,9 @@
       ')">' +
       els
         .map((element) => {
-          const a = element.t === "text" ? textAppearance(element, s) : element;
+          const id = element.slot ||
+            element.name + "-" + (counts[element.name] = (counts[element.name] || 0) + 1);
+          const a = element.t === "text" ? textAppearance(element, s, id) : element;
           const shape = () => {
             if (a.t === "rect")
               return (
@@ -1726,20 +1786,13 @@
                 : /Sticker|spark|sunlight/i.test(a.name)
                   ? "decor"
                   : "layout";
-          const id =
-              a.slot ||
-              a.name + "-" + (counts[a.name] = (counts[a.name] || 0) + 1),
-            pos = s.moves?.[id] || {};
           return (
             '<g data-part="' +
             esc(id) +
             '" data-layer="' +
             group +
-            '" transform="translate(' +
-            (Number(pos.x) || 0) +
-            " " +
-            (Number(pos.y) || 0) +
-            ')">' +
+            '" data-kind="' + a.t +
+            '" transform="' + partTransform(s.moves?.[id]) + '">' +
             shape() +
             "</g>"
           );
@@ -1758,6 +1811,11 @@
     FORMATS,
     TEXT_FONTS,
     cropGeometry,
+    partMove,
+    partTransform,
+    partBox,
+    moveForBox,
+    resizePartBox,
     clone,
     timeMin,
     asDay,

@@ -91,6 +91,7 @@
     saveTimer,
     db = null,
     lastEdit = null;
+  let partMode = null, partSelected = "", partKeepRatio = true;
   const histories = { sports: [], movie: [], event: [] },
     redoes = { sports: [], movie: [], event: [] };
   const palettes = {
@@ -1111,8 +1112,155 @@
         key + '">' + label + '</button>').join("") +
       '<button class="btn small" data-action="reset-background-position">Về giữa</button></div>';
   }
+  function partActive() {
+    return view === "editor" && partMode === mode && tabs[mode] === "design";
+  }
+  function partElements() {
+    return Array.from($("poster").querySelectorAll("g[data-part]"));
+  }
+  function partElement() {
+    return partSelected ? $("poster").querySelector('g[data-part="' +
+      CSS.escape(partSelected) + '"]') : null;
+  }
+  function partBase(g) {
+    try {
+      const b = g.getBBox();
+      return {x:b.x, y:b.y, w:Math.max(1,b.width), h:Math.max(1,b.height)};
+    } catch { return null; }
+  }
+  function partLabel(g) {
+    const id = g.dataset.part, name = id.replace(/-\d+$/, "");
+    if (g.dataset.layer === "brand") return "Logo / ảnh quán";
+    if (g.querySelector('[data-edit="title"]')) return "Tiêu đề chính";
+    if (g.dataset.layer === "bg")
+      return /photo|custom/i.test(id) ? "Ảnh nền" : /veil/i.test(id) ? "Lớp phủ nền" : "Nền màu";
+    const decal = (S().decals || []).find(d => id.startsWith("Sticker" + d.id + "-"));
+    if (decal) return "Ảnh: " + assetName(decal.key);
+    const content = g.querySelector("text")?.textContent?.trim();
+    return content ? "Chữ: " + content.slice(0, 62) : name + (/-\d+$/.test(id) ? " " + id.match(/\d+$/)[0] : "");
+  }
+  function partEditorHTML() {
+    return '<section class="part-editor"><div class="part-heading"><h2>Chỉnh từng phần</h2>' +
+      '<button type="button" class="btn small part-toggle" data-action="part-toggle" aria-pressed="false">Bật chỉnh sửa</button></div>' +
+      '<p class="hint">Chọn tiêu đề, logo, ảnh hoặc từng khối trên poster để di chuyển và kéo giãn độc lập, kể cả các lớp được khóa theo nhóm.</p>' +
+      '<div id="part-inspector"></div></section>';
+  }
+  function drawPartSelection(g = partElement(), move) {
+    $("poster").querySelectorAll(".part-selection").forEach(el => el.remove());
+    if (!partActive() || !g) return;
+    const base = partBase(g);
+    if (!base) return;
+    const b = R.partBox(base, move || S().moves?.[g.dataset.part]);
+    const ns = "http://www.w3.org/2000/svg", overlay = document.createElementNS(ns, "g");
+    overlay.setAttribute("class", "part-selection");
+    overlay.setAttribute("aria-hidden", "true");
+    const scale = Math.abs(g.parentNode.getScreenCTM()?.a || 1);
+    const r = Math.min(45, Math.max(6, 6 / scale));
+    const rect = (attrs) => {
+      const node = document.createElementNS(ns, "rect");
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+      overlay.appendChild(node);
+    };
+    rect({x:b.x,y:b.y,width:b.w,height:b.h,class:"part-outline"});
+    for (const [handle, x, y] of [
+      ["nw",b.x,b.y],["n",b.x+b.w/2,b.y],["ne",b.x+b.w,b.y],
+      ["w",b.x,b.y+b.h/2],["e",b.x+b.w,b.y+b.h/2],
+      ["sw",b.x,b.y+b.h],["s",b.x+b.w/2,b.y+b.h],["se",b.x+b.w,b.y+b.h]
+    ]) {
+      // For small parts keep the corner targets usable; exact dimensions remain available.
+      if ((handle === "n" || handle === "s") && b.w * scale < 34) continue;
+      if ((handle === "w" || handle === "e") && b.h * scale < 34) continue;
+      rect({x:x-r,y:y-r,width:r*2,height:r*2,rx:2,"data-resize-handle":handle,class:"part-handle"});
+    }
+    g.parentNode.appendChild(overlay);
+  }
+  function partFields(box) {
+    const coords = [["x","Vị trí X"],["y","Vị trí Y"],["w","Chiều rộng"],["h","Chiều cao"]];
+    return '<div class="part-grid">' + coords.map(([key,label]) =>
+      '<label for="part-' + key + '">' + label + ' (px)<input type="number" id="part-' +
+      key + '" data-part-field="' + key + '" step="1"' +
+      (key === "w" || key === "h" ? ' min="1"' : "") + ' value="' +
+      Math.round(box[key]) + '"></label>').join("") + '</div>';
+  }
+  function syncPartFields(g, move) {
+    const base = partBase(g);
+    if (!base) return;
+    const b = R.partBox(base, move || S().moves?.[g.dataset.part]);
+    for (const key of ["x","y","w","h"]) {
+      const field = $("part-" + key);
+      if (field) field.value = Math.round(b[key]);
+    }
+  }
+  function renderPartUI() {
+    const active = partActive();
+    $("poster").classList.toggle("part-mode", active);
+    document.querySelectorAll(".part-toggle").forEach(btn => {
+      btn.setAttribute("aria-pressed", String(active));
+      btn.classList.toggle("active", active);
+      if (btn.id !== "part-toggle") btn.textContent = active ? "Thoát chỉnh sửa" : "Bật chỉnh sửa";
+    });
+    const panel = $("part-inspector");
+    if (!active) {
+      drawPartSelection(null);
+      if (panel) panel.innerHTML = "";
+      return;
+    }
+    const elements = partElements();
+    let g = partElement();
+    if (!g) {
+      g = elements.find(el => el.querySelector('[data-edit="title"]')) || elements.find(el => el.dataset.layer === "brand") || elements[0];
+      partSelected = g?.dataset.part || "";
+    }
+    if (!panel || !g) return;
+    const base = partBase(g);
+    if (!base) return;
+    const groups = [
+      ["Logo / ảnh quán",el => el.dataset.layer === "brand"],
+      ["Chữ và tiêu đề",el => el.dataset.layer === "layout" && el.dataset.kind === "text"],
+      ["Ảnh trong bố cục",el => el.dataset.layer === "layout" && el.dataset.kind === "image"],
+      ["Khung và đường viền",el => el.dataset.layer === "layout" && !["text","image"].includes(el.dataset.kind)],
+      ["Nền",el => el.dataset.layer === "bg"],
+      ["Trang trí / ảnh bổ sung",el => el.dataset.layer === "decor"],
+    ];
+    const options = groups.map(([label, match]) => {
+      const items = elements.filter(match);
+      return items.length ? '<optgroup label="' + esc(label) + '">' + items.map(el =>
+        '<option value="' + esc(el.dataset.part) + '"' +
+        (el === g ? " selected" : "") + ">" + esc(partLabel(el)) + "</option>").join("") + "</optgroup>" : "";
+    }).join("");
+    const style = S().partStyles?.[partSelected] || {};
+    const text = g.querySelector("text"), color = text?.getAttribute("fill");
+    const typography = text ? '<div class="part-grid"><label for="part-font">Font riêng<select id="part-font" data-part-style="font">' +
+      '<option value="">Theo mẫu</option>' + Object.keys(R.TEXT_FONTS).map(font =>
+      '<option value="' + esc(font) + '"' + (style.font === font ? " selected" : "") + ">" + esc(font) + "</option>").join("") +
+      '</select></label><label for="part-color">Màu chữ riêng<input id="part-color" type="color" data-part-style="color" value="' +
+      (/^#[0-9a-f]{6}$/i.test(color) ? esc(color) : "#ffffff") + '"></label></div>' +
+      '<button type="button" class="btn small" data-action="part-style-reset">Khôi phục font / màu theo mẫu</button>' : "";
+    panel.innerHTML = '<label for="part-select">Phần đang chọn</label><select id="part-select">' + options +
+      '</select><p class="part-selected-name">' + esc(partLabel(g)) + '</p>' +
+      partFields(R.partBox(base,S().moves?.[partSelected])) +
+      '<label class="part-ratio"><input type="checkbox" id="part-keep"' + (partKeepRatio ? " checked" : "") +
+      '> Giữ tỷ lệ rộng/cao khi thay đổi kích thước</label>' +
+      '<div class="part-actions"><button type="button" class="btn small" data-action="part-center-x">Căn giữa ngang</button>' +
+      '<button type="button" class="btn small" data-action="part-center-y">Căn giữa dọc</button>' +
+      '<button type="button" class="btn small" data-action="part-reset">Đặt lại vị trí / cỡ</button></div>' +
+      typography + '<p class="hint">Kéo các điểm ở khung xanh để thay đổi kích thước. Bỏ giữ tỷ lệ nếu muốn kéo dài hoặc thu hẹp riêng.</p>';
+    drawPartSelection(g);
+  }
+  function selectPart(g) {
+    if (!g || !partActive()) return;
+    partSelected = g.dataset.part;
+    renderPartUI();
+  }
+  function setPartBox(g, box) {
+    const base = partBase(g);
+    if (!base) return;
+    const id = g.dataset.part;
+    mutate(() => ((S().moves ??= {})[id] = R.moveForBox(base, box)), false);
+  }
   function designHTML() {
     return (
+      partEditorHTML() +
       '<div class="pane-heading"><h2>Chủ đề &amp; màu</h2></div><div class="theme-grid">' +
       Object.entries(palettes)
         .map(
@@ -1217,6 +1365,7 @@
       svg = R.svg(s, a, mode, f);
     $("poster").innerHTML = svg;
     $("poster").style.setProperty("--ratio", dim[0] / dim[1]);
+    renderPartUI();
     $("ratio").value = f;
     $("dimension-label").textContent = dim[0] + " × " + dim[1];
     $("export-size").textContent = "Xuất ảnh " + dim[0] + " × " + dim[1];
@@ -1536,6 +1685,48 @@
   document.addEventListener("change", (e) => {
     const t = e.target,
       p = t.dataset.path;
+    if (partActive()) {
+      if (t.id === "part-select") {
+        partSelected = t.value;
+        renderPartUI();
+        return;
+      }
+      if (t.id === "part-keep") {
+        partKeepRatio = t.checked;
+        return;
+      }
+      const g = partElement();
+      if (g && t.dataset.partField) {
+        const base = partBase(g);
+        if (!base) return;
+        const box = R.partBox(base, S().moves?.[partSelected]), value = Number(t.value);
+        const key = t.dataset.partField;
+        if (t.value === "" || !Number.isFinite(value) || (["w","h"].includes(key) && value <= 0)) {
+          syncPartFields(g);
+          return;
+        }
+        if (key === "w" || key === "h") {
+          const next = R.resizePartBox(base, box, key === "w" ? "e" : "s",
+            key === "w" ? value - box.w : 0, key === "h" ? value - box.h : 0, partKeepRatio);
+          // Numeric dimensions keep the current upper-left corner fixed.
+          next.x = box.x; next.y = box.y;
+          setPartBox(g, next);
+        } else if (key === "x" || key === "y") setPartBox(g, {...box,[key]:value});
+        return;
+      }
+      if (g && t.dataset.partStyle) {
+        const key = t.dataset.partStyle, value = t.value, id = partSelected;
+        if ((key === "font" && (!value || Object.hasOwn(R.TEXT_FONTS,value))) ||
+            (key === "color" && /^#[0-9a-f]{6}$/i.test(value))) {
+          mutate(() => {
+            const style = ((S().partStyles ??= {})[id] ??= {});
+            if (value) style[key] = value;
+            else delete style[key];
+          }, false);
+        }
+        return;
+      }
+    }
     if (t.dataset.rowToggle && mode === "sports") {
       const x = matchAt(t.dataset.rowToggle);
       if (x) {
@@ -1862,6 +2053,35 @@
       id = t.dataset.id,
       i = +t.dataset.index,
       va = t.dataset.value;
+    if (act === "part-toggle") {
+      if (partActive()) {
+        partMode = null;
+        renderPartUI();
+      } else {
+        partMode = mode;
+        partSelected = "";
+        partKeepRatio = true;
+        tabs[mode] = "design";
+        render();
+        persist();
+      }
+      return;
+    }
+    if (partActive() && ["part-reset","part-style-reset","part-center-x","part-center-y"].includes(act)) {
+      const g = partElement(), id = partSelected;
+      if (!g) return;
+      if (act === "part-reset") mutate(() => { delete S().moves?.[id]; }, false);
+      else if (act === "part-style-reset") mutate(() => { delete S().partStyles?.[id]; }, false);
+      else {
+        const base = partBase(g);
+        if (!base) return;
+        const box = R.partBox(base, S().moves?.[id]);
+        if (act === "part-center-x") box.x = (R.W - box.w) / 2;
+        else box.y = (R.H - box.h) / 2;
+        setPartBox(g, box);
+      }
+      return;
+    }
     if (act === "archive") {
       setView("archive");
       return;
@@ -2246,6 +2466,7 @@
     }
   });
   $("poster").addEventListener("click", (e) => {
+    if (partActive()) return;
     const el = e.target.closest("[data-edit]"),
       key = el?.dataset.edit;
     if (!key) return;
@@ -2409,7 +2630,7 @@
           )
           .join("") +
         btn("auto", "Tự căn bố cục") +
-        btn("resetMoves", "Đặt lại vị trí lớp mở khóa") +
+        btn("resetMoves", "Đặt lại vị trí / cỡ lớp mở khóa") +
         (S().decals || [])
           .map(
             (d, i) =>
@@ -2592,34 +2813,46 @@
   const poster = $("poster");
   poster.onpointerdown = (e) => {
     blockClick = false;
-    const g = e.target.closest("[data-part]");
-    if (!g || locks(S())[g.dataset.layer] || e.button !== 0) return;
-    const inv = g.parentNode.getScreenCTM().inverse(),
+    if (e.button !== 0) return;
+    const active = partActive(), handle = active ? e.target.closest("[data-resize-handle]")?.dataset.resizeHandle : null,
+      g = handle ? partElement() : e.target.closest("[data-part]");
+    if (!g || (!active && locks(S())[g.dataset.layer])) return;
+    if (active && !handle) selectPart(g);
+    const matrix = g.parentNode.getScreenCTM(),
+      base = partBase(g);
+    if (!matrix || !base) return;
+    const inv = matrix.inverse(),
       point = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(inv);
+    const pos = R.partMove(S().moves?.[g.dataset.part]);
     drag = {
       g,
       point,
       start: point(e),
-      pos: S().moves?.[g.dataset.part] || { x: 0, y: 0 },
+      pos, base, handle,
+      box:R.partBox(base,pos), keep:partKeepRatio, state:S(),
     };
+    if (active) e.preventDefault();
   };
   poster.onpointermove = (e) => {
     if (!drag || !e.buttons) return;
-    const { g, point, start, pos } = drag,
+    const { g, point, start, pos, base, box, handle, keep } = drag,
       p = point(e),
       dx = p.x - start.x,
       dy = p.y - start.y;
-    if (!drag.next && Math.hypot(dx, dy) < 5) return;
+    if (!drag.next && Math.hypot(dx, dy) < 3) return;
     poster.setPointerCapture(e.pointerId);
     blockClick = true;
-    drag.next = { x: Math.round(+pos.x + dx), y: Math.round(+pos.y + dy) };
-    g.setAttribute(
-      "transform",
-      "translate(" + drag.next.x + " " + drag.next.y + ")",
-    );
+    drag.next = handle
+      ? R.moveForBox(base, R.resizePartBox(base, box, handle, dx, dy, keep))
+      : R.partMove({...pos, x: Math.round(pos.x + dx), y: Math.round(pos.y + dy)});
+    g.setAttribute("transform", R.partTransform(drag.next));
+    if (partActive()) {
+      drawPartSelection(g, drag.next);
+      syncPartFields(g, drag.next);
+    }
   };
   document.addEventListener("pointerup", () => {
-    if (drag?.next)
+    if (drag?.next && drag.state === S())
       mutate(() => {
         (S().moves ??= {})[drag.g.dataset.part] = drag.next;
       }, false);
