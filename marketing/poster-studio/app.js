@@ -1083,6 +1083,34 @@
       field("address", "Địa chỉ")
     );
   }
+  function fontPicker(path, label) {
+    return '<div class="field"><label for="f-' + path + '">' + esc(label) +
+      '</label><select id="f-' + path + '" data-path="' + path + '">' +
+      '<option value="">Theo mẫu</option>' +
+      Object.keys(R.TEXT_FONTS).map(font =>
+        '<option value="' + esc(font) + '"' + (S()[path] === font ? ' selected' : '') +
+        '>' + esc(font) + '</option>').join("") + '</select></div>';
+  }
+  function textColorPicker(path, label, fallback) {
+    const value = /^#[0-9a-f]{6}$/i.test(S()[path]) ? S()[path] : fallback;
+    return '<div class="field"><label for="f-' + path + '">' + label +
+      '</label><div class="input-actions"><input type="color" id="f-' + path +
+      '" data-path="' + path + '" value="' + esc(value) +
+      '"><button class="btn small" data-action="reset-text-style" data-value="' +
+      path + '">Theo mẫu</button></div></div>';
+  }
+  function backgroundControls() {
+    const zoom = Math.max(100, Math.min(200, Number(S().backgroundZoom) || 100));
+    const arrows = [["left","← Trái"],["right","Phải →"],["up","↑ Lên"],["down","↓ Xuống"]];
+    return '<h2 style="font-size:17px">Căn chỉnh hình nền</h2>' +
+      '<p class="hint">Dịch ảnh trong khung, không làm lệch chữ. Khi dịch ảnh, nền tự phóng to nếu cần.</p>' +
+      '<div class="field"><label for="bg-zoom">Phóng nền: ' + zoom +
+      '%</label><input id="bg-zoom" type="range" min="100" max="200" step="5" value="' +
+      zoom + '" data-path="backgroundZoom"></div><div class="bulk">' +
+      arrows.map(([key,label]) => '<button class="btn small" data-action="pan-background" data-value="' +
+        key + '">' + label + '</button>').join("") +
+      '<button class="btn small" data-action="reset-background-position">Về giữa</button></div>';
+  }
   function designHTML() {
     return (
       '<div class="pane-heading"><h2>Chủ đề &amp; màu</h2></div><div class="theme-grid">' +
@@ -1109,13 +1137,21 @@
       field("gold", "Màu nhấn", "color") +
       field("panel", "Khung nội dung", "color") +
       field("ink", "Chữ nội dung", "color") +
-      '</div><div class="divider"></div><h2 style="font-size:17px">Hình ảnh thương hiệu</h2>' +
+      '</div><div class="divider"></div><h2 style="font-size:17px">Font chữ & màu chữ</h2><div class="pair">' +
+      fontPicker("titleFont", "Font tiêu đề") +
+      fontPicker("bodyFont", "Font nội dung") +
+      textColorPicker("titleTextColor", "Màu tiêu đề", "#FFFFFF") +
+      textColorPicker("bodyTextColor", "Màu nội dung", S().ink || "#0B2143") +
+      '</div><p class="hint">Chọn Theo mẫu để giữ màu hoặc font gốc của từng dòng.</p><div class="divider"></div><h2 style="font-size:17px">Hình ảnh thương hiệu</h2>' +
       uploadBox("brand", "Logo quán") +
       uploadBox("background", "Ảnh nền poster", true) +
       (mode === "movie"
         ? '<div class="bg-choices"><button class="btn small" data-action="restore-film-bg">Nền điện ảnh Năm mới</button><button class="btn small" data-action="plain-film-bg">Nền màu</button></div>'
         : "") +
-      '<button class="btn small" data-action="restore-brand">Khôi phục logo The BAY</button><div class="divider"></div><h2 style="font-size:17px">Bắt đầu lại</h2><p class="hint">Đặt lại chỉ loại bỏ bản nháp của loại poster đang mở. Các mẫu đã lưu vẫn giữ nguyên.</p><button class="btn danger" data-action="reset">Đặt lại mẫu này</button>'
+      backgroundControls() +
+      '<button class="btn small" data-action="restore-brand">Khôi phục logo The BAY</button><div class="divider"></div>' +
+      '<h2 style="font-size:17px">Ảnh bổ sung</h2><p class="hint">Tải ảnh poster, logo hoặc ảnh bất kỳ thành lớp riêng. Kéo ảnh trên poster; chọn Các lớp ảnh để đổi kích thước hoặc xóa.</p>' +
+      '<div class="bulk"><label class="btn">+ Tải ảnh riêng<input class="file-ctrl" type="file" accept="image/png,image/jpeg,image/webp" data-extra-image="1"></label><button class="btn small" data-go="layers">Các lớp ảnh</button><a class="btn small" href="kit.html">Thiết kế tự do</a></div><div class="divider"></div><h2 style="font-size:17px">Bắt đầu lại</h2><p class="hint">Đặt lại chỉ loại bỏ bản nháp của loại poster đang mở. Các mẫu đã lưu vẫn giữ nguyên.</p><button class="btn danger" data-action="reset">Đặt lại mẫu này</button>'
     );
   }
   function renderContent() {
@@ -1428,12 +1464,41 @@
     reader.onerror = () => notify("Không đọc được ảnh.");
     reader.readAsDataURL(file);
   }
+  async function uploadExtraImage(file) {
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 12 * 1024 * 1024) {
+      notify("Chọn PNG, JPG hoặc WebP tối đa 12 MB.");
+      return;
+    }
+    const target = S();
+    if ((target.decals || []).length >= 30) return notify("Tối đa 30 lớp ảnh.");
+    try {
+      const src = await K.readData(file), im = new Image();
+      im.src = src;
+      await im.decode();
+      const scale = Math.min(1, 1800 / Math.max(im.width, im.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(im.width * scale));
+      c.height = Math.max(1, Math.round(im.height * scale));
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      const value = c.toDataURL("image/webp", .94);
+      if (S() !== target) return notify("Đã đổi poster, hãy chọn lại ảnh.");
+      if ((target.decals || []).length >= 30) return notify("Tối đa 30 lớp ảnh.");
+      mutate(() => {
+        const key = "custom-" + uid();
+        customAssets[key] = { name: file.name.replace(/\.[^.]+$/, ""), src: value };
+        (target.decals ??= []).push({ id: uid(), key, size: 480 });
+        target.locks = { ...locks(target), decor: false };
+      });
+      notify("Đã tải ảnh thành lớp riêng.");
+    } catch { notify("Không đọc được ảnh."); }
+  }
   document.addEventListener("input", (e) => {
     const p = e.target.dataset.path;
     if (!p || e.target.type === "checkbox" || e.target.tagName === "SELECT")
       return;
     let value =
-      e.target.type === "number"
+      e.target.type === "number" || e.target.type === "range"
         ? e.target.value === ""
           ? ""
           : +e.target.value
@@ -1443,6 +1508,10 @@
     if (!lastEdit || lastEdit.path !== p || now - lastEdit.time > 1200)
       record();
     set(p, value);
+    if (p === "backgroundZoom") {
+      const label = document.querySelector('label[for="bg-zoom"]');
+      if (label) label.textContent = "Phóng nền: " + value + "%";
+    }
     const side =
       mode === "sports" && p.match(/^sections\.(\d+)\.rows\.\d+\.(home|away)$/);
     if (side) {
@@ -1477,6 +1546,11 @@
         if (t.checked && R.late(S(), x.sec, x.row))
           notify("Đã chọn trận quá giờ – kiểm tra giờ phục vụ.");
       }
+      return;
+    }
+    if (t.dataset.extraImage) {
+      uploadExtraImage(t.files[0]);
+      t.value = "";
       return;
     }
     if (t.dataset.upload) {
@@ -2038,6 +2112,30 @@
           Object.assign(S(), colors, { theme: va });
           if (mode === "sports" && themes[va]) Object.assign(S(), styleFor(va));
         });
+      return;
+    }
+    if (act === "reset-text-style" && ["titleTextColor", "bodyTextColor"].includes(va)) {
+      mutate(() => delete S()[va]);
+      return;
+    }
+    if (act === "pan-background") {
+      mutate(() => {
+        const s = S();
+        const clamp = v => Math.max(0, Math.min(100, v));
+        s.backgroundZoom = Math.max(125, Number(s.backgroundZoom) || 100);
+        s.backgroundX = clamp((Number(s.backgroundX ?? 50) || 0) +
+          (va === "left" ? 10 : va === "right" ? -10 : 0));
+        s.backgroundY = clamp((Number(s.backgroundY ?? 50) || 0) +
+          (va === "up" ? 10 : va === "down" ? -10 : 0));
+      });
+      return;
+    }
+    if (act === "reset-background-position") {
+      mutate(() => {
+        Object.assign(S(), { backgroundZoom: 100, backgroundX: 50, backgroundY: 50 });
+        for (const key of Object.keys(S().moves || {}))
+          if (/^(Custom background|Background photo)-/.test(key)) delete S().moves[key];
+      });
       return;
     }
     if (act === "clear-image") {

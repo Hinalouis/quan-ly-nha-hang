@@ -337,7 +337,19 @@
     "counterUnseated": "Chưa chọn bàn",
     "counterChoose": "Chọn bàn cho đơn",
     "counterUpdated": "Đã cập nhật bàn và ghế.",
-    "planGroupHelp": "Chọn các bàn, ghế hoặc sofa nhóm bạn sử dụng. Bạn có thể chọn chỗ ở nhiều khu."
+    "planGroupHelp": "Chọn các bàn, ghế hoặc sofa nhóm bạn sử dụng. Bạn có thể chọn chỗ ở nhiều khu.",
+    "bay-p68": "Sinh tố xoài",
+    "bay-p69": "Sinh tố dâu tây",
+    "bay-p70": "Sinh tố chuối",
+    "bay-p71": "Sinh tố việt quất",
+    "bay-p72": "Sinh tố mâm xôi",
+    "bay-p73": "Nước cam ép",
+    "bay-p74": "Nước chanh dây",
+    "bay-p75": "Nước chanh",
+    "bay-p76": "Nước ép dứa",
+    "bay-p77": "Nước ép dưa hấu",
+    "bay-p78": "Nước ép xoài",
+    "bay-p79": "Nước ép thanh long"
   },
   "ko": {
     "language": "언어",
@@ -467,7 +479,19 @@
     "counterUnseated": "좌석 미선택",
     "counterChoose": "주문의 좌석 선택",
     "counterUpdated": "테이블과 좌석을 업데이트했습니다.",
-    "planGroupHelp": "일행이 이용할 테이블, 좌석 또는 소파를 여러 구역에서 선택할 수 있습니다."
+    "planGroupHelp": "일행이 이용할 테이블, 좌석 또는 소파를 여러 구역에서 선택할 수 있습니다.",
+    "bay-p68": "망고 스무디",
+    "bay-p69": "딸기 스무디",
+    "bay-p70": "바나나 스무디",
+    "bay-p71": "블루베리 스무디",
+    "bay-p72": "라즈베리 스무디",
+    "bay-p73": "오렌지 주스",
+    "bay-p74": "패션프루트 주스",
+    "bay-p75": "레몬 주스",
+    "bay-p76": "파인애플 주스",
+    "bay-p77": "수박 주스",
+    "bay-p78": "망고 주스",
+    "bay-p79": "용과 주스"
   },
   "ja": {
     "language": "言語",
@@ -597,7 +621,19 @@
     "counterUnseated": "座席未選択",
     "counterChoose": "注文の座席を選ぶ",
     "counterUpdated": "テーブルと座席を更新しました。",
-    "planGroupHelp": "グループで利用するテーブル、席、ソファを選べます。複数のエリアも選択できます。"
+    "planGroupHelp": "グループで利用するテーブル、席、ソファを選べます。複数のエリアも選択できます。",
+    "bay-p68": "マンゴースムージー",
+    "bay-p69": "いちごスムージー",
+    "bay-p70": "バナナスムージー",
+    "bay-p71": "ブルーベリースムージー",
+    "bay-p72": "ラズベリースムージー",
+    "bay-p73": "オレンジジュース",
+    "bay-p74": "パッションフルーツジュース",
+    "bay-p75": "レモンジュース",
+    "bay-p76": "パイナップルジュース",
+    "bay-p77": "スイカジュース",
+    "bay-p78": "マンゴージュース",
+    "bay-p79": "ドラゴンフルーツジュース"
   },
   "zh-CN": {
     "language": "语言",
@@ -727,7 +763,19 @@
     "counterUnseated": "尚未选座",
     "counterChoose": "为订单选座",
     "counterUpdated": "已更新餐桌和座位。",
-    "planGroupHelp": "选择同行人员使用的餐桌、座位或沙发，可跨区域选择。"
+    "planGroupHelp": "选择同行人员使用的餐桌、座位或沙发，可跨区域选择。",
+    "bay-p68": "芒果冰沙",
+    "bay-p69": "草莓冰沙",
+    "bay-p70": "香蕉冰沙",
+    "bay-p71": "蓝莓冰沙",
+    "bay-p72": "覆盆子冰沙",
+    "bay-p73": "橙汁",
+    "bay-p74": "百香果汁",
+    "bay-p75": "柠檬汁",
+    "bay-p76": "菠萝汁",
+    "bay-p77": "西瓜汁",
+    "bay-p78": "芒果汁",
+    "bay-p79": "火龙果汁"
   },
   "ru": {
     "language": "Язык",
@@ -857,7 +905,19 @@
     "counterUnseated": "Места ещё не выбраны",
     "counterChoose": "Выбрать места для заказа",
     "counterUpdated": "Стол и места обновлены.",
-    "planGroupHelp": "Выберите столы, места или диваны для всей группы. Можно выбрать несколько зон."
+    "planGroupHelp": "Выберите столы, места или диваны для всей группы. Можно выбрать несколько зон.",
+    "bay-p68": "Смузи из манго",
+    "bay-p69": "Клубничный смузи",
+    "bay-p70": "Банановый смузи",
+    "bay-p71": "Черничный смузи",
+    "bay-p72": "Малиновый смузи",
+    "bay-p73": "Апельсиновый сок",
+    "bay-p74": "Сок маракуйи",
+    "bay-p75": "Лимонный сок",
+    "bay-p76": "Ананасовый сок",
+    "bay-p77": "Арбузный сок",
+    "bay-p78": "Сок манго",
+    "bay-p79": "Сок питахайи"
   },
   "fr": {
     "language": "Langue",
@@ -987,7 +1047,19 @@
     "counterUnseated": "Places à choisir",
     "counterChoose": "Choisir les places de la commande",
     "counterUpdated": "La table et les places ont été mises à jour.",
-    "planGroupHelp": "Sélectionnez les tables, places ou canapés du groupe. Plusieurs zones sont possibles."
+    "planGroupHelp": "Sélectionnez les tables, places ou canapés du groupe. Plusieurs zones sont possibles.",
+    "bay-p68": "Smoothie à la mangue",
+    "bay-p69": "Smoothie à la fraise",
+    "bay-p70": "Smoothie à la banane",
+    "bay-p71": "Smoothie à la myrtille",
+    "bay-p72": "Smoothie à la framboise",
+    "bay-p73": "Jus d’orange",
+    "bay-p74": "Jus de fruit de la passion",
+    "bay-p75": "Jus de citron",
+    "bay-p76": "Jus d’ananas",
+    "bay-p77": "Jus de pastèque",
+    "bay-p78": "Jus de mangue",
+    "bay-p79": "Jus de fruit du dragon"
   },
   "de": {
     "language": "Sprache",
@@ -1117,7 +1189,19 @@
     "counterUnseated": "Noch keine Plätze gewählt",
     "counterChoose": "Plätze zur Bestellung wählen",
     "counterUpdated": "Tisch und Plätze wurden aktualisiert.",
-    "planGroupHelp": "Wählen Sie die Tische, Sitze oder Sofas für Ihre Gruppe. Mehrere Bereiche sind möglich."
+    "planGroupHelp": "Wählen Sie die Tische, Sitze oder Sofas für Ihre Gruppe. Mehrere Bereiche sind möglich.",
+    "bay-p68": "Mango-Smoothie",
+    "bay-p69": "Erdbeer-Smoothie",
+    "bay-p70": "Bananen-Smoothie",
+    "bay-p71": "Heidelbeer-Smoothie",
+    "bay-p72": "Himbeer-Smoothie",
+    "bay-p73": "Orangensaft",
+    "bay-p74": "Maracujasaft",
+    "bay-p75": "Zitronensaft",
+    "bay-p76": "Ananassaft",
+    "bay-p77": "Wassermelonensaft",
+    "bay-p78": "Mangosaft",
+    "bay-p79": "Drachenfruchtsaft"
   },
   "es": {
     "language": "Idioma",
@@ -1247,6 +1331,18 @@
     "counterUnseated": "Asientos sin elegir",
     "counterChoose": "Elegir asientos para el pedido",
     "counterUpdated": "Se han actualizado la mesa y los asientos.",
-    "planGroupHelp": "Elige las mesas, asientos o sofás de tu grupo. Puedes elegir varias zonas."
+    "planGroupHelp": "Elige las mesas, asientos o sofás de tu grupo. Puedes elegir varias zonas.",
+    "bay-p68": "Batido de mango",
+    "bay-p69": "Batido de fresa",
+    "bay-p70": "Batido de plátano",
+    "bay-p71": "Batido de arándanos",
+    "bay-p72": "Batido de frambuesa",
+    "bay-p73": "Zumo de naranja",
+    "bay-p74": "Zumo de maracuyá",
+    "bay-p75": "Zumo de limón",
+    "bay-p76": "Zumo de piña",
+    "bay-p77": "Zumo de sandía",
+    "bay-p78": "Zumo de mango",
+    "bay-p79": "Zumo de pitahaya"
   }
 }

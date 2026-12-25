@@ -647,7 +647,14 @@
         ) +
         '<button class="button wide" data-action="upload-bg">Tải ảnh nền</button>' +
         (state.background.asset
-          ? '<button class="button wide" data-action="clear-bg">Bỏ ảnh nền</button>'
+          ? '<button class="button wide" data-action="clear-bg">Bỏ ảnh nền</button>' +
+            '<h3 class="prop-title">Căn chỉnh hình nền</h3>' +
+            range("Phóng nền (%)", "bg.zoom", state.background.zoom ?? 100, 100, 200, 5, (state.background.zoom ?? 100) + "%") +
+            '<div class="prop-actions"><button class="button small" data-action="pan-bg" data-direction="left">← Trái</button>' +
+            '<button class="button small" data-action="pan-bg" data-direction="right">Phải →</button>' +
+            '<button class="button small" data-action="pan-bg" data-direction="up">↑ Lên</button>' +
+            '<button class="button small" data-action="pan-bg" data-direction="down">↓ Xuống</button></div>' +
+            '<button class="button wide" data-action="reset-bg-position">Đặt lại vị trí nền</button>'
           : "") +
         '<h3 class="prop-title">Thông tin bản thiết kế</h3>' +
         field(
@@ -819,7 +826,7 @@
           ? Math.round(value) + "°"
           : ["opacity", "fillOpacity", "bg.overlay"].includes(key)
             ? Math.round(value * 100) + "%"
-            : Math.round(value);
+            : key === "bg.zoom" ? Math.round(value) + "%" : Math.round(value);
     renderCanvas();
     if (final) {
       propEdit = null;
@@ -866,6 +873,7 @@
         mutate(() => {
           state.background.asset = key;
           state.background.overlay = 0;
+          selected = null;
         });
       } else if (uploadTarget === "new") {
         const width = 520,
@@ -1133,6 +1141,13 @@
       if (src) await saveToBank(l.name, src, l.w, l.h);
     } else if (act === "upload-bg") requestUpload("background");
     else if (act === "clear-bg") mutate(() => (state.background.asset = ""));
+    else if (act === "pan-bg") mutate(() => {
+      const bg = state.background, dir = t.dataset.direction;
+      bg.zoom = Math.max(125, Number(bg.zoom) || 100);
+      bg.x = K.clamp((Number(bg.x ?? 50) || 0) + (dir === "left" ? 10 : dir === "right" ? -10 : 0), 0, 100);
+      bg.y = K.clamp((Number(bg.y ?? 50) || 0) + (dir === "up" ? 10 : dir === "down" ? -10 : 0), 0, 100);
+    });
+    else if (act === "reset-bg-position") mutate(() => Object.assign(state.background, {zoom:100,x:50,y:50}));
     else if (act === "clear-content")
       mutate(
         () => {

@@ -1450,6 +1450,51 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&apos;");
+  const TEXT_FONTS = {
+    Arial: "Arial, Helvetica, sans-serif",
+    "Trebuchet MS": "Trebuchet MS, Arial, sans-serif",
+    Georgia: "Georgia, Times New Roman, serif",
+    "Times New Roman": "Times New Roman, Georgia, serif",
+    Verdana: "Verdana, Arial, sans-serif",
+    Impact: "Impact, Arial Black, sans-serif",
+    "Courier New": "Courier New, monospace",
+  };
+  const finiteRange = (value, fallback, min, max) =>
+    value == null || value === "" || !Number.isFinite(Number(value))
+      ? fallback
+      : Math.max(min, Math.min(max, Number(value)));
+  function cropGeometry(w, h, zoom, x, y) {
+    const z = finiteRange(zoom, 100, 100, 200) / 100;
+    return {
+      x: -(w * z - w) * finiteRange(x, 50, 0, 100) / 100,
+      y: -(h * z - h) * finiteRange(y, 50, 0, 100) / 100,
+      w: w * z,
+      h: h * z,
+    };
+  }
+  let fontMeasure;
+  function textAppearance(a, s) {
+    const title = a.key === "title";
+    const font = title ? s.titleFont : s.bodyFont;
+    const color = title ? s.titleTextColor : s.bodyTextColor;
+    const chosen = Object.hasOwn(TEXT_FONTS, font) ? TEXT_FONTS[font] : "";
+    const result = { ...a, font: chosen || a.font };
+    if (typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color))
+      result.color = color;
+    if (chosen) {
+      // Refit custom fonts without enlarging existing text boxes.
+      let width = Math.max(1, ...a.value.map(v => [...String(v)].length * a.size * .68));
+      try {
+        if (typeof document !== "undefined") {
+          fontMeasure ||= document.createElement("canvas").getContext("2d");
+          fontMeasure.font = (a.bold ? "700 " : "400 ") + a.size + "px " + chosen;
+          width = Math.max(1, ...a.value.map(v => fontMeasure.measureText(v).width));
+        }
+      } catch {}
+      result.size = Math.min(a.size, a.size * Math.max(1, a.w - 4) / width);
+    }
+    return result;
+  }
   let referenceSerial = 0;
   function svg(s, assets, mode = "sports", format = "portrait") {
     const isReference = mode === "sports" && s.layout === REF;
@@ -1536,7 +1581,8 @@
       scale +
       ')">' +
       els
-        .map((a) => {
+        .map((element) => {
+          const a = element.t === "text" ? textAppearance(element, s) : element;
           const shape = () => {
             if (a.t === "rect")
               return (
@@ -1590,6 +1636,18 @@
                 a.opacity +
                 '"/>'
               );
+            if (a.t === "image" &&
+                /^(Custom background|Background photo)$/i.test(a.name) &&
+                finiteRange(s.backgroundZoom, 100, 100, 200) !== 100) {
+              const c = cropGeometry(a.w, a.h, s.backgroundZoom,
+                s.backgroundX, s.backgroundY);
+              return '<svg x="' + a.x + '" y="' + a.y +
+                '" width="' + a.w + '" height="' + a.h +
+                '" overflow="hidden"><image x="' + c.x + '" y="' + c.y +
+                '" width="' + c.w + '" height="' + c.h + '" href="' +
+                esc(a.src) + '" preserveAspectRatio="' +
+                (a.fit === "stretch" ? "none" : "xMidYMid slice") + '"/></svg>';
+            }
             if (a.t === "image")
               return (
                 '<image x="' +
@@ -1698,6 +1756,8 @@
     MOVIE,
     EVENT,
     FORMATS,
+    TEXT_FONTS,
+    cropGeometry,
     clone,
     timeMin,
     asDay,

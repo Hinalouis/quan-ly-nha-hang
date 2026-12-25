@@ -115,7 +115,8 @@ function change(id, delta) {
   write(cartKey, [...cart]);
 }
 function itemName(product) {
-  if (categoriesById.get(product.categoryId)?.kind !== "food")
+  if (categoriesById.get(product.categoryId)?.kind !== "food" &&
+      product.categoryId !== "bay-c6")
     return product.name;
   return dictionary[language]?.[product.id] ?? product.name;
 }
@@ -613,7 +614,7 @@ async function init() {
   $("language").value = language;
   const responses = await Promise.all([
     fetch("/menu/catalog.json?v=20261224-menu2"),
-    fetch("/menu/languages.json?v=party1"),
+    fetch("/menu/languages.json?v=fruit2"),
     fetch(PLAN_URL),
   ]);
   if (responses.some((response) => !response.ok)) throw Error();
