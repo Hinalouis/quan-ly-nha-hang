@@ -3,7 +3,7 @@
     "language": "Language",
     "menu": "Menu",
     "welcome": "From the kitchen and bar",
-    "browse": "Browse the full menu and order from your table.",
+    "browse": "Choose your food and drinks first. You can pick seats later.",
     "search": "Search dishes or drinks",
     "all": "All",
     "cart": "Your order",
@@ -207,13 +207,14 @@
     "counterUnseated": "No seats selected yet",
     "counterChoose": "Choose seats for order",
     "counterUpdated": "Your table and seats have been updated.",
-    "planGroupHelp": "Add tables, seats or sofas for the whole group. You can choose places in different areas."
+    "planGroupHelp": "Add tables, seats or sofas for the whole group. You can choose places in different areas.",
+    "photoInfo": "AI images for illustration only"
   },
   "vi": {
     "language": "Ngôn ngữ",
     "menu": "Thực đơn",
     "welcome": "Hương vị bên bờ biển",
-    "browse": "Xem thực đơn và gọi món ngay tại bàn.",
+    "browse": "Chọn món trước, chọn bàn sau. Bạn có thể gửi đơn ngay tại quầy.",
     "search": "Tìm kiếm món ăn, đồ uống",
     "all": "Tất cả",
     "cart": "Món đã chọn",
@@ -254,7 +255,7 @@
     "bay-c4": "Tinh thần",
     "bay-c5": "Cocktail",
     "bay-c6": "Sinh tố & nước trái cây",
-    "bay-c7": "Người mới bắt đầu",
+    "bay-c7": "Khai vị",
     "bay-c8": "Món chính",
     "bay-c9": "Món tráng miệng",
     "bay-c10": "Giờ hạnh phúc",
@@ -349,13 +350,14 @@
     "bay-p76": "Nước ép dứa",
     "bay-p77": "Nước ép dưa hấu",
     "bay-p78": "Nước ép xoài",
-    "bay-p79": "Nước ép thanh long"
+    "bay-p79": "Nước ép thanh long",
+    "photoInfo": "Ảnh minh họa bằng AI"
   },
   "ko": {
     "language": "언어",
     "menu": "메뉴",
     "welcome": "주방과 바에서",
-    "browse": "전체 메뉴를 살펴보고 테이블에서 주문하세요.",
+    "browse": "먼저 주문하고 나중에 자리를 선택하세요.",
     "search": "요리, 음료 검색",
     "all": "모두",
     "cart": "주문",
@@ -491,13 +493,14 @@
     "bay-p76": "파인애플 주스",
     "bay-p77": "수박 주스",
     "bay-p78": "망고 주스",
-    "bay-p79": "용과 주스"
+    "bay-p79": "용과 주스",
+    "photoInfo": "AI로 제작한 예시 이미지"
   },
   "ja": {
     "language": "言語",
     "menu": "メニュー",
     "welcome": "キッチンとバーから",
-    "browse": "完全なメニューを閲覧し、テーブルから注文します。",
+    "browse": "先に注文して、後から席を選べます。",
     "search": "料理やドリンクを探す",
     "all": "すべて",
     "cart": "ご注文",
@@ -538,7 +541,7 @@
     "bay-c4": "スピリッツ",
     "bay-c5": "カクテル",
     "bay-c6": "スムージー＆ジュース",
-    "bay-c7": "スターター",
+    "bay-c7": "前菜",
     "bay-c8": "メインコース",
     "bay-c9": "デザート",
     "bay-c10": "ハッピーアワー",
@@ -633,13 +636,14 @@
     "bay-p76": "パイナップルジュース",
     "bay-p77": "スイカジュース",
     "bay-p78": "マンゴージュース",
-    "bay-p79": "ドラゴンフルーツジュース"
+    "bay-p79": "ドラゴンフルーツジュース",
+    "photoInfo": "AIによるイメージ画像"
   },
   "zh-CN": {
     "language": "语言",
     "menu": "菜单",
     "welcome": "从厨房和酒吧",
-    "browse": "浏览完整菜单并从您的餐桌上点餐。",
+    "browse": "先点餐，稍后再选座。",
     "search": "搜索菜肴或饮料",
     "all": "全部",
     "cart": "您的订单",
@@ -680,7 +684,7 @@
     "bay-c4": "烈酒",
     "bay-c5": "鸡尾酒",
     "bay-c6": "冰沙和果汁",
-    "bay-c7": "初学者",
+    "bay-c7": "开胃菜",
     "bay-c8": "主菜",
     "bay-c9": "甜点",
     "bay-c10": "欢乐时光",
@@ -775,13 +779,14 @@
     "bay-p76": "菠萝汁",
     "bay-p77": "西瓜汁",
     "bay-p78": "芒果汁",
-    "bay-p79": "火龙果汁"
+    "bay-p79": "火龙果汁",
+    "photoInfo": "AI 图片仅供参考"
   },
   "ru": {
     "language": "Язык",
     "menu": "Меню",
     "welcome": "Из кухни и бара",
-    "browse": "Просмотрите полное меню и сделайте заказ со своего стола.",
+    "browse": "Сначала закажите, а места выберите позже.",
     "search": "Поиск блюд или напитков",
     "all": "Все",
     "cart": "Ваш заказ",
@@ -822,7 +827,7 @@
     "bay-c4": "Духи",
     "bay-c5": "Коктейли",
     "bay-c6": "Смузи и соки",
-    "bay-c7": "Стартеры",
+    "bay-c7": "Закуски",
     "bay-c8": "Основное блюдо",
     "bay-c9": "Десерты",
     "bay-c10": "Счастливый час",
@@ -917,13 +922,14 @@
     "bay-p76": "Ананасовый сок",
     "bay-p77": "Арбузный сок",
     "bay-p78": "Сок манго",
-    "bay-p79": "Сок питахайи"
+    "bay-p79": "Сок питахайи",
+    "photoInfo": "Иллюстрации созданы ИИ"
   },
   "fr": {
     "language": "Langue",
     "menu": "Menus",
     "welcome": "De la cuisine et du bar",
-    "browse": "Parcourez le menu complet et commandez depuis votre table.",
+    "browse": "Commandez maintenant, choisissez votre place ensuite.",
     "search": "Rechercher des plats ou des boissons",
     "all": "Tous",
     "cart": "Votre commande",
@@ -1059,13 +1065,14 @@
     "bay-p76": "Jus d’ananas",
     "bay-p77": "Jus de pastèque",
     "bay-p78": "Jus de mangue",
-    "bay-p79": "Jus de fruit du dragon"
+    "bay-p79": "Jus de fruit du dragon",
+    "photoInfo": "Illustrations générées par IA"
   },
   "de": {
     "language": "Sprache",
     "menu": "Menü",
     "welcome": "Aus der Küche und der Bar",
-    "browse": "Durchsuchen Sie die vollständige Speisekarte und bestellen Sie an Ihrem Tisch.",
+    "browse": "Jetzt bestellen und später einen Platz wählen.",
     "search": "Gerichte oder Getränke suchen",
     "all": "Alle",
     "cart": "Ihre Bestellung",
@@ -1201,13 +1208,14 @@
     "bay-p76": "Ananassaft",
     "bay-p77": "Wassermelonensaft",
     "bay-p78": "Mangosaft",
-    "bay-p79": "Drachenfruchtsaft"
+    "bay-p79": "Drachenfruchtsaft",
+    "photoInfo": "KI-generierte Beispielbilder"
   },
   "es": {
     "language": "Idioma",
     "menu": "Menú",
     "welcome": "Desde la cocina y el bar",
-    "browse": "Explore el menú completo y ordene desde su mesa.",
+    "browse": "Pide primero y elige tu mesa después.",
     "search": "Buscar platos o bebidas",
     "all": "Todos",
     "cart": "Tu pedido",
@@ -1248,7 +1256,7 @@
     "bay-c4": "Espíritus",
     "bay-c5": "Cócteles",
     "bay-c6": "Batidos y jugos",
-    "bay-c7": "Arrancadores",
+    "bay-c7": "Entrantes",
     "bay-c8": "Plato principal",
     "bay-c9": "Postres",
     "bay-c10": "Hora feliz",
@@ -1343,6 +1351,7 @@
     "bay-p76": "Zumo de piña",
     "bay-p77": "Zumo de sandía",
     "bay-p78": "Zumo de mango",
-    "bay-p79": "Zumo de pitahaya"
+    "bay-p79": "Zumo de pitahaya",
+    "photoInfo": "Imágenes ilustrativas generadas por IA"
   }
 }

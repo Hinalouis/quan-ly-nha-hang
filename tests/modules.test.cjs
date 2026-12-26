@@ -18,3 +18,12 @@ test("Image API rejects cross-origin requests and missing request keys", async (
     assert.equal(result.status,status);
   }
 });
+
+test("every guest menu item has a local photo and matches its POS product",()=>{
+  const window={};
+  require("node:vm").runInNewContext(fs.readFileSync(path.join(root,"pos/seed.js"),"utf8"),{window,localStorage:{getItem:()=>true}});
+  for (const product of require(path.join(root,"menu/catalog.json")).products) {
+    assert.equal(window.BAY_POS_SEED.products.find(item=>item.id===product.id)?.name,product.name);
+    assert.ok(fs.statSync(path.join(root,"menu/photos",product.id+".webp")).size>0);
+  }
+});

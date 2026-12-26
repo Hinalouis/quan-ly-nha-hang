@@ -206,6 +206,7 @@
       prepared: true,
     },
   ];
+  prepared.push(...januaryPosters(R, teamCatalog));
   function vnDate() {
     const d = new Date(),
       parts = Object.fromEntries(
@@ -330,7 +331,7 @@
       '</span><span class="archive-tag ' +
       (p.prepared ? "" : "local") +
       '">' +
-      (p.prepared
+      (p.proposal ? "Chờ duyệt" : p.prepared
         ? p.imported
           ? "Đã chuẩn bị · nhập"
           : "Đã chuẩn bị"

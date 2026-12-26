@@ -172,3 +172,20 @@ export function tableBillCard(
     table.id,
   );
 }
+
+export function startCounterBill(state,id,createdAt,product) {
+  const tableId = "counter-pickup";
+  const tables = state.tables.some(t=>t.id===tableId) ? state.tables :
+    [{id:tableId,name:"Quầy · Chưa chọn bàn",floor:true}, ...state.tables];
+  const next = openBill({...state,tables},id,tableId,createdAt);
+  const {name,price} = product;
+  return {...next,orders:next.orders.map(order=>order.id===id ?
+    {...order,items:[{productId:product.id,name,price,qty:1}]} : order)};
+}
+
+export function seatCounterBill(state,id,tableId) {
+  if (!state.tables.some(table=>table.id===tableId)) return state;
+  return withOrders(state,state.orders.map(order=>
+    order.id===id && order.tableId==="counter-pickup" && !order.qrCode && order.status==="open"
+      ? {...order,tableId} : order));
+}

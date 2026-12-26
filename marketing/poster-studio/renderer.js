@@ -276,6 +276,11 @@
     };
     // Use the flexible renderer for schedules that need more room or different leagues.
     const limits = { pl: 4, bbl: 4, efl: 2, test: 1 };
+    const twoColumns = groups.length === 2 && groups.every(group=>["pl","bbl"].includes(group.id));
+    if (twoColumns) {
+      slots.pl[3] = slots.bbl[3] = 767;
+      limits.pl = limits.bbl = 7;
+    }
     if (
       !featured ||
       !groups.length ||
@@ -545,7 +550,7 @@
         clusters.at(-1).rows.push(row);
       }
       const interval = Math.min(
-        84,
+        twoColumns ? 145 : 84,
         (height - 81 - clusters.length * 35) / rows.length,
       );
       let top = y + 75;
@@ -565,6 +570,7 @@
     }
 
     function drawBigBash(rows, x, y) {
+      const step = twoColumns ? Math.min(155, (slots.bbl[3]-91)/rows.length) : 101;
       let top = y + 91;
       for (const row of rows) {
         rect("Fixture date band", x + 137, top, 271, 30, metal, 15);
@@ -578,17 +584,17 @@
           23,
           { strong: true },
         );
-        drawTeams(row, x, top + 28, 538, 72, true);
+        drawTeams(row, x, top + 28, 538, step-29, true);
         if (row !== rows.at(-1))
           line(
             "Fixture divider",
             x + 15,
-            top + 101,
+            top + step,
             x + 524,
-            top + 101,
+            top + step,
             "#B8B0A0",
           );
-        top += 101;
+        top += step;
       }
     }
 

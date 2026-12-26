@@ -168,3 +168,18 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--info); outline-
 .manager-gate form, .manager-gate label { display:grid; gap:8px; }
 .manager-gate button { justify-content:center; }
 .manager-gate p[role="alert"] { color:var(--accent); }
+
+@media (max-width:760px) {
+  .selling-layout {grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:max-content}
+  .selling-menu {height:460px;max-height:70dvh}
+  .selling-menu > div:first-child > div:nth-child(2) {
+    flex-wrap:nowrap!important;
+    overflow-x:auto;
+    padding:4px;
+    width:100%;
+    white-space:nowrap;
+  }
+  .selling-menu > div:first-child > div:nth-child(2) button {flex:none}
+  .selling-menu > div:nth-child(2) > div {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .selling-product {padding:8px!important;overflow-wrap:anywhere}
+}

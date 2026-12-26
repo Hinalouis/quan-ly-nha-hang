@@ -1,7 +1,7 @@
 import { planTables, PLAN_URL } from "./plan-data.mjs?v=party1";
 import {
   floorPicker,
-  floorIllustration,
+
   locationLabel,
 } from "./floor-picker.mjs?v=party1";
 const languages = {
@@ -151,6 +151,9 @@ function showPositions(position) {
     .join(" / ");
 }
 function updatePlace() {
+  $("counter-mode").setAttribute("aria-pressed",String(!guest.positions.length));
+  $("position-control").setAttribute("aria-pressed",String(Boolean(guest.positions.length)));
+  $("place").textContent = guest.positions.length ? tableLabel(guest.table)+" · MŨI NÉ" : "117A NGUYỄN ĐÌNH CHIỂU · MŨI NÉ";
   $("position-control").textContent = guest.positions.length
     ? t("people") + " " + guest.guests + " · " + showPositions(guest)
     : t("planTitle");
@@ -265,6 +268,13 @@ function productControls(product) {
   quantityControls.set(product.id, { minus, quantity, plus });
   return controls;
 }
+function photo(product) {
+  const img = node("img","","dish-photo");
+  img.alt = "";
+  img.loading = "lazy";
+  img.src = "/menu/photos/"+product.id+".webp";
+  return img;
+}
 function renderList() {
   const list = $("list");
   const value = searchable(query.trim());
@@ -290,7 +300,11 @@ function renderList() {
       if (itemName(product) !== product.name)
         info.append(node("small", product.name));
       info.append(node("strong", format(product.price)));
-      card.append(info, productControls(product));
+      const pick = button("",()=>adjustQuantity(product.id,1),"pick-dish");
+      pick.setAttribute("aria-label",t("add")+" "+itemName(product));
+      pick.append(photo(product));
+      info.onclick=()=>pick.click();
+      card.append(pick,info, productControls(product));
       grid.append(card);
     }
     section.append(grid);
@@ -321,6 +335,9 @@ function updateCart() {
     const qty = cart.get(id) ?? 0;
     controls.minus.hidden = controls.quantity.hidden = qty === 0;
     controls.quantity.textContent = String(qty);
+    const card=controls.plus.closest(".product");
+    card.classList.toggle("picked",qty>0);
+    card.querySelector(".pick-dish").disabled = qty >= 20 || (!qty && cart.size >= 30);
     controls.plus.disabled = qty >= 20 || (!qty && cart.size >= 30);
   }
   $("cart-total").textContent = format(total());
@@ -389,24 +406,21 @@ function render() {
   review.id = "review";
   footer.append(review);
   const teaser = node("section", "", "floor-teaser");
-  const picture = floorIllustration(plan, {
-    t,
-    activeZone: tables.find((table) => table.id === guest.table)?.zone.id,
-    onZone: (zone) => openFloor(zone),
-  });
-  const intro = node("div");
-  intro.append(
-    node("strong", t("planTitle"), "floor-teaser-title"),
-    node("p", t("planGroupHelp")),
-    position,
-  );
-  teaser.append(picture, intro);
+  const quick=button(t("counterOrder"),()=>{
+    Object.assign(guest,{positions:[],table:"",seats:[],confirmed:false});
+    recordGuest();
+    updatePlace();
+    $("place").textContent=t("counterOrder");
+    controls.scrollIntoView({block:"start"});
+  },"counter-mode");
+  quick.id="counter-mode";
+  teaser.append(quick,position);
   const counter = node("section", "", "counter-orders");
   counter.id = "counter-orders";
   const counterStatus = node("p", "", "counter-status");
   counterStatus.id = "counter-status";
   counterStatus.setAttribute("role", "status");
-  app.replaceChildren(teaser, counter, counterStatus, controls, list, footer);
+  app.replaceChildren(teaser, counter, counterStatus, controls, node("small",t("photoInfo"),"hint"), list, footer);
   renderCounterOrders();
   updatePlace();
   renderFilters();
@@ -502,21 +516,13 @@ function showCart() {
     minus.setAttribute("aria-label", t("remove") + " " + itemName(product));
     plus.setAttribute("aria-label", t("add") + " " + itemName(product));
     plus.disabled = qty >= 20;
-    row.append(meta, minus, node("b", String(qty)), plus);
+    row.append(photo(product),meta, minus, node("b", String(qty)), plus);
     list.append(row);
   }
   const location = node("section", "", "location");
-  location.append(
-    node("h3", t("planTitle")),
-    guest.positions.length
-      ? node(
-          "p",
-          t("people") + " " + guest.guests + " · " + showPositions(guest),
-          "hint",
-        )
-      : node("p", t("planGroupHelp"), "hint"),
-    button(t("planTitle"), () => openFloor(), "floor-choice"),
-  );
+  if (guest.positions.length)
+    location.append(node("strong",t("people")+" "+guest.guests+" · "+showPositions(guest)));
+  location.append(button(t("planTitle"),()=>openFloor(),"floor-choice"));
   const message = node("p", "", "hint");
   message.setAttribute("role", "status");
   const submit = button(
@@ -529,16 +535,12 @@ function showCart() {
     () => submitOrder(later, message, true),
     "floor-choice counter-later",
   );
-  dialog.append(
-    list,
-    location,
-    node("strong", t("total") + " · " + format(total()), "total"),
-    node("p", t("note"), "hint"),
-    message,
-    submit,
-    later,
-  );
-  renderList();
+  const seated=guest.positions.length>0;
+  if(!seated) later.className="primary counter-later";
+  dialog.append(list,node("strong", t("total") + " · " + format(total()), "total"),
+    node("p",t("note"),"hint"),message,
+    ...(seated ? [location,submit,later] : [later,location]));
+  updateCart();
 }
 async function submitOrder(submit, message, beforeSeating = false) {
   if (busy) return;
@@ -614,7 +616,7 @@ async function init() {
   $("language").value = language;
   const responses = await Promise.all([
     fetch("/menu/catalog.json?v=20261224-menu2"),
-    fetch("/menu/languages.json?v=fruit2"),
+    fetch("/menu/languages.json?v=photos1"),
     fetch(PLAN_URL),
   ]);
   if (responses.some((response) => !response.ok)) throw Error();
@@ -642,7 +644,7 @@ async function init() {
         ]
       : [];
   });
-  if (!guest.positions.length && qrTableId)
+  if (!guest.positions.length && qrTableId && guest.confirmed !== false)
     guest.positions.push({ table: qrTableId, seats: [] });
   guest.table = guest.positions[0]?.table ?? "";
   guest.seats = guest.positions[0]?.seats ?? [];
@@ -650,7 +652,7 @@ async function init() {
     1,
     Math.min(9999, Math.floor(Number(guest.guests) || 1)),
   );
-  guest.confirmed = guest.confirmed ?? Boolean(guest.seats.length);
+  guest.confirmed = guest.confirmed ?? Boolean(guest.seats.length || qrTableId);
   recordGuest();
   for (const id of cart.keys())
     if (!catalog.products.some((product) => product.id === id)) cart.delete(id);
